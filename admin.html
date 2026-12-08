@@ -169,7 +169,16 @@
 
   /* ออกจากระบบอัตโนมัติเมื่อไม่มีการใช้งาน */
   var IDLE_MINUTES = 30;
-  var lastActive = Date.now(), session = 0;
+  var lastActive = Date.now(), session = 0, savedAt = 0;
+  // จำการเข้าระบบไว้เฉพาะแท็บนี้ (sessionStorage หายเมื่อปิดแท็บ) เพื่อให้รีเฟรชได้โดยไม่ต้องใส่รหัสใหม่
+  var STORE = 'cpc6-admin';
+  function remember() {
+    if (!password || !current) return;
+    savedAt = Date.now();
+    try { sessionStorage.setItem(STORE, JSON.stringify({ p: password, s: current, t: lastActive })); } catch (e) {}
+  }
+  function forget() { try { sessionStorage.removeItem(STORE); } catch (e) {} }
+  window.addEventListener('pagehide', remember);
   function expireIfIdle() {
     if (!password || Date.now() - lastActive < IDLE_MINUTES * 60000) return false;
     document.getElementById('printArea').innerHTML = '';
@@ -181,6 +190,7 @@
     window.addEventListener(type, function (e) {
       if (expireIfIdle()) { e.stopPropagation(); return; }
       lastActive = Date.now();
+      if (lastActive - savedAt > 5000) remember();
     }, { capture: true, passive: true });
   });
   setInterval(expireIfIdle, 15000);
@@ -188,6 +198,7 @@
 
   function login(error) {
     session++;
+    forget();
     password = ''; rows = []; allowed = []; current = ''; fileUrl = ''; logUrl = '';
     document.body.classList.remove('in');
     app.innerHTML = '<form class="card login"><h2>เข้าสู่แดชบอร์ด</h2><input type="password" id="pw" autocomplete="current-password" placeholder="รหัสผ่านผู้ดูแล" aria-label="รหัสผ่าน" required>' +
@@ -208,6 +219,7 @@
       fileUrl = res.fileUrl || ''; logUrl = res.logUrl || '';
       questions = S.sections.reduce(function (a, s) { return a.concat(s.questions); }, []);
       render();
+      remember();
     }).catch(function (err) { if (mine === session) login(err.message); });
   }
 
@@ -316,7 +328,15 @@
       app.querySelectorAll('.list tbody tr').forEach(function (tr) { tr.hidden = tr.textContent.toLowerCase().indexOf(term) < 0; });
     };
   }
-  login();
+  (function start() {
+    var saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem(STORE)); } catch (e) {}
+    if (!saved || !saved.p) return login();
+    if (Date.now() - saved.t >= IDLE_MINUTES * 60000) return login('ออกจากระบบอัตโนมัติ เนื่องจากไม่ได้ใช้งานเกิน ' + IDLE_MINUTES + ' นาที');
+    password = saved.p; current = saved.s; lastActive = Date.now();
+    app.innerHTML = '<div class="card login"><h2>กำลังโหลดข้อมูล…</h2></div>';
+    load();
+  })();
 })();
 </script>
 </body>
