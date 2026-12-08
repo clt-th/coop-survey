@@ -21,7 +21,7 @@
   main{max-width:860px;margin:-38px auto 40px;padding:0 14px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:14px;box-shadow:0 3px 14px rgba(11,46,89,.06)}
   .progress{position:sticky;top:0;z-index:5;padding:14px 18px}
-  .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .steps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
   .step{border:0;background:none;padding:0;text-align:left;font-size:.86rem;color:var(--mute);cursor:default}
   .step i{display:block;height:6px;border-radius:6px;background:var(--line);margin-bottom:5px}
   .step.done{cursor:pointer}.step.done i{background:var(--teal)}
@@ -43,6 +43,10 @@
   .opt:has(input:checked){border-color:var(--blue);background:var(--soft)}
   .opt:has(input:disabled){opacity:.45;cursor:not-allowed}
   .otherbox{margin-top:8px}
+  .grouptitle{grid-column:1/-1;font-weight:600;color:var(--navy);margin-top:6px}
+  .opt .rank{flex:none;width:24px;height:24px;margin-top:2px;border:1px solid #9aa6b8;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.86rem}
+  .opt.ranked input{position:absolute;opacity:0}.opt.ranked input:checked+.rank{background:var(--navy);border-color:var(--navy);color:#fff}
+  .opt.ranked:focus-within{outline:3px solid #8fbbec}
   .scale{display:grid;grid-template-columns:repeat(5,1fr) 1.5fr;gap:6px}
   .pill{position:relative;cursor:pointer}
   .pill input{position:absolute;opacity:0}
@@ -64,269 +68,62 @@
   .center{text-align:center;padding:42px 22px}
   .tick{width:68px;height:68px;margin:0 auto 14px;border-radius:50%;background:var(--teal);color:#fff;font-size:2rem;display:grid;place-items:center}
   .ref{display:inline-block;border:1px dashed var(--gold);border-radius:8px;padding:6px 18px;font-weight:700;font-size:1.15rem}
+  dialog{border:0;border-radius:18px;padding:0;width:min(92vw,400px);color:var(--ink);box-shadow:0 24px 70px rgba(8,25,50,.35)}
+  dialog[open]{animation:pop .18s ease-out}
+  dialog::backdrop{background:rgba(10,28,54,.55);backdrop-filter:blur(4px)}
+  .modal{padding:28px 24px 22px;text-align:center}
+  .modal .icon{width:58px;height:58px;margin:0 auto 12px;border-radius:50%;background:var(--soft);color:var(--blue);display:grid;place-items:center}
+  .modal p{color:var(--mute);margin:6px 0 20px}
+  .modal .nav .btn{flex:1;padding:10px}
+  @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.96)}}
+  @media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
+  #printArea{display:none}
+  .sheet h2{text-align:center;font-size:13pt;margin:0 0 4px}.sheet .center-t,.sheet .meta{text-align:center;margin:0 0 6px}
+  .sheet h3{font-size:11.5pt;border-bottom:1.5px solid #0b2e59;color:#0b2e59;margin:14px 0 8px;break-after:avoid}
+  .sheet .item{margin-bottom:10px;break-inside:avoid}.sheet .qt{font-weight:600}.sheet .sub{font-weight:500;margin-top:4px}
+  .sheet .ans{white-space:pre-wrap;overflow-wrap:anywhere;border-bottom:1px dotted #999;padding:2px 0 2px 14px}
+  .sheet .ans:has(+ *){margin-bottom:2px}
+  .sheet ul{list-style:none;margin:2px 0;padding-left:14px}.sheet li.on,.sheet .on{font-weight:700}
+  .sheet .opts-line{display:flex;flex-wrap:wrap;gap:2px 16px;padding-left:14px}
+  .sheet table{width:100%;border-collapse:collapse;font-size:9.5pt;margin-top:4px}.sheet th,.sheet td{border:1px solid #888;padding:3px 6px}.sheet td.c{text-align:center}
+  .sheet + .sheet{break-before:page}
+  @page{size:A4;margin:14mm}
+  @media print{body{background:#fff;font-size:10.5pt;color:#000}body>*:not(#printArea){display:none!important}#printArea{display:block}}
   footer{text-align:center;color:var(--mute);font-size:.86rem;padding:0 14px 28px}
   @media(max-width:600px){input[type=text],textarea{font-size:16px}.step span{display:none}.card{padding:18px 14px}.scale{grid-template-columns:repeat(5,1fr)}.pill:last-child{grid-column:1/-1}.pill:last-child span{min-height:40px}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <small>คณะกรรมการพัฒนาการสหกรณ์แห่งชาติ (คพช.)</small>
-  <h1>แบบสอบถามความคิดเห็นจากผู้แทนหน่วยงาน</h1>
-  <p>เพื่อรองรับการยกร่างแผนพัฒนาการสหกรณ์ ฉบับที่ 6 (พ.ศ. 2571–2575)</p>
+  <small id="hOrg"></small>
+  <h1 id="hTitle">แบบสำรวจ</h1>
+  <p id="hSub"></p>
 </div></header>
 <main id="app" aria-live="polite"></main>
-<footer>ในฐานะกรรมการในคณะกรรมการพัฒนาการสหกรณ์แห่งชาติ</footer>
+<footer>แผนพัฒนาการสหกรณ์ ฉบับที่ 6 (พ.ศ. 2571–2575)</footer>
+<dialog id="confirm" aria-labelledby="confirmTitle"><form method="dialog" class="modal">
+  <div class="icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></div>
+  <h2 id="confirmTitle">ยืนยันการส่งคำตอบ</h2>
+  <p>เมื่อส่งแล้วจะไม่สามารถแก้ไขคำตอบได้<br>หลังส่งสามารถพิมพ์หรือบันทึกเป็น PDF ได้</p>
+  <div class="nav"><button class="btn" value="no" autofocus>กลับไปตรวจสอบ</button><button class="btn primary" value="yes">ยืนยันส่ง</button></div>
+</form></dialog>
+<div id="printArea"></div>
 
+<script src="config.js"></script>
+<script src="surveys.js?v=3"></script>
+<script src="common.js?v=3"></script>
 <script>
 (function () {
-  // ▼▼ วาง Web app URL ของ Apps Script (ลงท้าย /exec) ระหว่างเครื่องหมายคำพูด ▼▼
-  var API_URL = 'https://script.google.com/macros/s/AKfycbwYbliZs0DwwDyZ7DxtiDw6-__IqVHOziDln0LdMiRNll-HpkL6dlJP9i7HfAqcSHrd/exec';
-  var CFG = {
- "sections": [
-  {
-   "title": "ข้อมูลหน่วยงานและบทบาท",
-   "short": "หน่วยงาน",
-   "questions": [
-    {
-     "id": "q1",
-     "no": 1,
-     "type": "text",
-     "required": true,
-     "label": "ชื่อหน่วยงาน"
-    },
-    {
-     "id": "q2",
-     "no": 2,
-     "type": "check",
-     "required": true,
-     "other": true,
-     "exclusive": "ไม่มีบทบาทโดยตรง",
-     "label": "หน่วยงานของท่านมีบทบาทในการขับเคลื่อนแผนพัฒนาการสหกรณ์ ฉบับที่ 5 (พ.ศ. 2566–2570) ในลักษณะใดบ้าง",
-     "options": [
-      "ร่วมกำหนดนโยบาย/ทิศทางการพัฒนา",
-      "ส่งเสริมและกำกับดูแลโดยตรง",
-      "ร่วมสนับสนุนห่วงโซ่คุณค่า/งบประมาณ/ทรัพยากร",
-      "ร่วมดำเนินโครงการ/กิจกรรม และสนับสนุนการดำเนินธุรกิจของสหกรณ์",
-      "สนับสนุนวิชาการ/เทคโนโลยี/เครือข่ายความร่วมมือ",
-      "ร่วมติดตามผลการดำเนินงานและแก้ไขปัญหาอุปสรรค",
-      "ผู้แทนหน่วยงานภาคขบวนการสหกรณ์",
-      "ไม่มีบทบาทโดยตรง"
-     ]
-    },
-    {
-     "id": "q3",
-     "no": 3,
-     "type": "scale",
-     "required": true,
-     "label": "สรุปภาพรวมระดับการมีส่วนร่วมของหน่วยงานของท่านในการขับเคลื่อนแผนพัฒนาการสหกรณ์ ฉบับที่ 5 ในช่วงปี พ.ศ. 2566–2570"
-    }
-   ]
-  },
-  {
-   "title": "ผลการขับเคลื่อนแผนฉบับที่ 5",
-   "short": "ผลแผนฯ 5",
-   "questions": [
-    {
-     "id": "q4",
-     "no": 4,
-     "type": "scale",
-     "required": true,
-     "label": "ในมุมมองของท่าน วิเคราะห์ผลการขับเคลื่อนแผนพัฒนาการสหกรณ์ ฉบับที่ 5 (พ.ศ. 2566–2570) ในภาพรวมมีความก้าวหน้าอยู่ในระดับใด"
-    },
-    {
-     "id": "q5",
-     "no": 5,
-     "type": "matrix",
-     "required": true,
-     "label": "แผนฉบับที่ 5 สามารถบรรลุวัตถุประสงค์ในแต่ละประเด็นต่อไปนี้ได้ในระดับใด",
-     "rows": [
-      "ธรรมาภิบาลและประสิทธิภาพการบริหารจัดการสหกรณ์",
-      "ขีดความสามารถในการดำเนินธุรกิจและการแข่งขัน",
-      "ศักยภาพของบุคลากรและสมาชิกสหกรณ์",
-      "การใช้เทคโนโลยีและนวัตกรรมธุรกิจของสหกรณ์",
-      "ความเข้มแข็งและการพึ่งพาตนเอง",
-      "การปรับตัวสู่องค์กรสมรรถนะสูงทันการเปลี่ยนแปลง",
-      "ขับเคลื่อนธุรกิจและยกระดับเศรษฐกิจฐานราก/ชุมชน",
-      "ประโยชน์ทางเศรษฐกิจและสังคมต่อสมาชิกและชุมชน"
-     ]
-    },
-    {
-     "id": "q6",
-     "no": 6,
-     "type": "scale",
-     "required": true,
-     "label": "การดำเนินงานตามแผนพัฒนาการสหกรณ์ ฉบับที่ 5 (พ.ศ. 2566–2570) เกิดผลลัพธ์ที่เป็นรูปธรรมต่อสหกรณ์ในระดับใด"
-    },
-    {
-     "id": "q7",
-     "no": 7,
-     "type": "check",
-     "required": true,
-     "max": 3,
-     "other": true,
-     "label": "ข้อจำกัดสำคัญในการขับเคลื่อนแผนฉบับที่ 5 คืออะไร",
-     "options": [
-      "เป้าหมาย/แนวทางไม่ชัดเจน",
-      "การบูรณาการระหว่างหน่วยงาน",
-      "งบประมาณและทรัพยากร",
-      "บุคลากรและองค์ความรู้",
-      "กฎหมาย/ระเบียบ",
-      "ข้อมูลและระบบติดตามประเมินผล",
-      "ความพร้อมของสหกรณ์และสมาชิก"
-     ]
-    },
-    {
-     "id": "q8",
-     "no": 8,
-     "type": "long",
-     "label": "ผลสำเร็จหรือข้อจำกัดสำคัญที่สุดของแผนพัฒนาการสหกรณ์ ฉบับที่ 5 (พ.ศ. 2566–2570) คืออะไร และเสนอให้ควรปรับปรุงในแผนฉบับต่อไปอย่างไร"
-    }
-   ]
-  },
-  {
-   "title": "ความเชื่อมโยงของแผนฉบับที่ 6 กับยุทธศาสตร์ชาติ",
-   "short": "ยุทธศาสตร์ชาติ",
-   "note": "แผนพัฒนาการสหกรณ์ ฉบับที่ 6 (พ.ศ. 2571–2575) เป็นแผนระดับที่ 3 เชื่อมโยงกับแผนระดับที่ 1 และ 2",
-   "questions": [
-    {
-     "id": "q9",
-     "no": 9,
-     "type": "check",
-     "required": true,
-     "max": 3,
-     "label": "การพัฒนาสหกรณ์มีส่วนสนับสนุนยุทธศาสตร์ชาติด้านใดมากที่สุด",
-     "options": [
-      "ความมั่นคง",
-      "การสร้างความสามารถในการแข่งขัน",
-      "การพัฒนาและเสริมสร้างศักยภาพทรัพยากรมนุษย์",
-      "การสร้างโอกาสและความเสมอภาคทางสังคม",
-      "การสร้างการเติบโตบนคุณภาพชีวิตที่เป็นมิตรต่อสิ่งแวดล้อม",
-      "การปรับสมดุลและพัฒนาระบบบริหารจัดการภาครัฐ"
-     ]
-    },
-    {
-     "id": "q10",
-     "no": 10,
-     "type": "check",
-     "required": true,
-     "max": 5,
-     "other": true,
-     "label": "แผนพัฒนาการสหกรณ์ ฉบับที่ 6 ควรสนับสนุนเป้าหมายการพัฒนาตามแผนระดับที่ 2 ในประเด็นใด",
-     "options": [
-      "เศรษฐกิจฐานรากและรายได้",
-      "ผลิตภาพและการแข่งขันภาคเกษตร",
-      "SMEs และวิสาหกิจชุมชน",
-      "การลดความเหลื่อมล้ำ",
-      "การพัฒนากำลังคน",
-      "เศรษฐกิจดิจิทัล",
-      "การพัฒนาอย่างยั่งยืนและสิ่งแวดล้อม",
-      "ประสิทธิภาพภาครัฐ"
-     ]
-    },
-    {
-     "id": "q11",
-     "no": 11,
-     "type": "long",
-     "label": "สหกรณ์ควรมีบทบาทเพิ่มเติมอย่างไรเพื่อสนับสนุนเป้าหมายยุทธศาสตร์ชาติ และการบรรลุผลสำเร็จของแผนระดับอื่น ๆ ที่เกี่ยวข้องใน 5 ปีข้างหน้า (พ.ศ. 2571–2575)"
-    }
-   ]
-  },
-  {
-   "title": "ข้อเสนอแนะสำหรับแผนฉบับที่ 6",
-   "short": "แผนฯ 6",
-   "questions": [
-    {
-     "id": "q12",
-     "no": 12,
-     "type": "check",
-     "required": true,
-     "max": 5,
-     "other": true,
-     "label": "แผนพัฒนาการสหกรณ์ ฉบับที่ 6 (พ.ศ. 2571–2575) ควรให้ความสำคัญกับประเด็นใดเป็นลำดับแรก",
-     "options": [
-      "ธรรมาภิบาลและความโปร่งใส",
-      "ประสิทธิภาพการบริหารจัดการและธุรกิจ",
-      "ศักยภาพบุคลากรและสมาชิก",
-      "เทคโนโลยีดิจิทัล AI และนวัตกรรม",
-      "ความเข้มแข็งทางการเงินและความเสี่ยง",
-      "เครือข่ายธุรกิจและความร่วมมือ",
-      "รายได้และคุณภาพชีวิตสมาชิก",
-      "ภูมิอากาศและความยั่งยืน",
-      "กฎหมายและการกำกับดูแล"
-     ]
-    },
-    {
-     "id": "q13",
-     "no": 13,
-     "type": "check",
-     "required": true,
-     "max": 3,
-     "other": true,
-     "label": "กลไกขับเคลื่อนแผนพัฒนาการสหกรณ์ ฉบับที่ 6 (พ.ศ. 2571–2575) ควรปรับปรุงด้านใดเมื่อพิจารณาจากข้อจำกัดของการขับเคลื่อนแผนฉบับที่ผ่านมา",
-     "options": [
-      "บทบาทและความรับผิดชอบของหน่วยงาน",
-      "การบูรณาการแผนและงบประมาณ",
-      "การมีส่วนร่วมของภาคสหกรณ์",
-      "ตัวชี้วัดที่สะท้อนผลลัพธ์",
-      "ระบบข้อมูลและการติดตามประเมินผล",
-      "โครงการร่วมระหว่างหน่วยงาน"
-     ]
-    },
-    {
-     "id": "q14",
-     "no": 14,
-     "type": "group",
-     "label": "ควรกำหนดเป้าหมาย ตัวชี้วัด หรือผลลัพธ์สำคัญ (OKR) ใดในแผนพัฒนาการสหกรณ์ ฉบับที่ 6 (พ.ศ. 2571–2575)",
-     "fields": [
-      {
-       "id": "q14_goal",
-       "label": "เป้าหมาย"
-      },
-      {
-       "id": "q14_kpi",
-       "label": "ตัวชี้วัด"
-      },
-      {
-       "id": "q14_okr",
-       "label": "ผลลัพธ์สำคัญ (OKR)"
-      }
-     ]
-    },
-    {
-     "id": "q15",
-     "no": 15,
-     "type": "long",
-     "label": "หน่วยงานของท่านสามารถสนับสนุนการขับเคลื่อนแผนพัฒนาการสหกรณ์ ฉบับที่ 6 (พ.ศ. 2571–2575) ในด้านใด"
-    }
-   ]
-  },
-  {
-   "title": "ข้อคิดเห็นเพิ่มเติม",
-   "short": "เพิ่มเติม",
-   "questions": [
-    {
-     "id": "q16",
-     "no": 16,
-     "type": "long",
-     "label": "ข้อเสนอแนะอื่น ๆ เพื่อให้แผนพัฒนาการสหกรณ์ ฉบับที่ 6 (พ.ศ. 2571–2575) สามารถตอบสนองความท้าทายและทิศทางการพัฒนาสหกรณ์ในประเทศไทยได้ชัดเจนเหมาะสม"
-    }
-   ]
-  }
- ],
- "scale": [
-  "1",
-  "2",
-  "3",
-  "4",
-  "5",
-  "ไม่สามารถประเมินได้"
- ],
- "other": "อื่น ๆ",
- "maxText": 3000
-};
-  var KEY = 'cpc6-survey-v1';
-  var WORDS = { '1': 'น้อยที่สุด', '2': 'น้อย', '3': 'ปานกลาง', '4': 'มาก', '5': 'มากที่สุด' };
+  var ID = new URLSearchParams(location.search).get('s') || 's1';
+  var S = Object.prototype.hasOwnProperty.call(SURVEYS, ID) ? SURVEYS[ID] : null;
+  var KEY = ID === 's1' ? 'cpc6-survey-v1' : 'cpc6-survey-' + ID;
   var app = document.getElementById('app');
+  if (!S) { app.innerHTML = '<div class="card center"><h2>ไม่พบแบบสำรวจ</h2><p>กรุณาตรวจสอบลิงก์อีกครั้ง</p></div>'; return; }
+  var CFG = { sections: S.sections };
+  document.getElementById('hOrg').textContent = S.org;
+  document.getElementById('hTitle').textContent = S.title;
+  document.getElementById('hSub').textContent = S.subtitle;
+  document.title = S.title;
   var data = load() || {};
   var step = -1, sending = false;
   if (!data.submissionId) data.submissionId = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
@@ -334,33 +131,37 @@
   function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
   function clearDraft() { try { localStorage.removeItem(KEY); } catch (e) {} }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
 
-  function scaleHtml(name, label) {
-    return '<div class="scale" role="radiogroup" aria-label="' + esc(label) + '">' + CFG.scale.map(function (v) {
+  function scaleHtml(name, label, list) {
+    return '<div class="scale" role="radiogroup" aria-label="' + esc(label) + '">' + list.map(function (v) {
       return '<label class="pill"><input type="radio" name="' + name + '" value="' + esc(v) + '"' + (data[name] === v ? ' checked' : '') + '><span>' +
         (WORDS[v] ? '<b>' + v + '</b>' + WORDS[v] : esc(v)) + '</span></label>';
     }).join('') + '</div>';
   }
   function areaHtml(id, label) {
-    return '<textarea name="' + id + '" maxlength="' + CFG.maxText + '" aria-label="' + esc(label) + '" placeholder="พิมพ์ความคิดเห็นของท่าน">' + esc(data[id]) + '</textarea>';
+    return '<textarea name="' + id + '" maxlength="' + MAX_TEXT + '" aria-label="' + esc(label) + '" placeholder="พิมพ์ความคิดเห็นของท่าน">' + esc(data[id]) + '</textarea>';
   }
   function questionHtml(q) {
     var body = '', hint = '';
-    if (q.type === 'text') body = '<input type="text" name="' + q.id + '" maxlength="200" aria-label="' + esc(q.label) + '" value="' + esc(data[q.id]) + '" placeholder="ระบุชื่อหน่วยงาน">';
+    if (q.type === 'text') body = '<input type="text" name="' + q.id + '" maxlength="200" aria-label="' + esc(q.label) + '" value="' + esc(data[q.id]) + '" placeholder="' + esc(q.placeholder || 'ระบุคำตอบ') + '">';
     if (q.type === 'long') body = areaHtml(q.id, q.label);
-    if (q.type === 'scale') { hint = 'เลือกหนึ่งคำตอบ'; body = scaleHtml(q.id, q.label); }
+    if (q.type === 'scale') { hint = 'เลือกหนึ่งคำตอบ'; body = scaleHtml(q.id, q.label, scaleOf(q)); }
     if (q.type === 'matrix') {
-      hint = 'ประเมินแต่ละประเด็นด้วยคะแนน 1–5 หรือไม่สามารถประเมินได้';
-      body = q.rows.map(function (r, i) { return '<div class="row" data-row="' + q.id + '_' + i + '"><p>' + (i + 1) + ') ' + esc(r) + '</p>' + scaleHtml(q.id + '_' + i, r) + '</div>'; }).join('');
+      hint = 'ประเมินแต่ละประเด็นด้วยคะแนน 1–5' + (q.na === false ? ' (1 = น้อยที่สุด, 5 = มากที่สุด)' : ' หรือไม่สามารถประเมินได้');
+      body = q.rows.map(function (r, i) { return '<div class="row" data-row="' + q.id + '_' + i + '"><p>' + (i + 1) + ') ' + esc(r) + '</p>' + scaleHtml(q.id + '_' + i, r, scaleOf(q)) + '</div>'; }).join('');
     }
     if (q.type === 'group') body = q.fields.map(function (f) { return '<div class="field"><label>' + esc(f.label) + '</label>' + areaHtml(f.id, f.label) + '</div>'; }).join('');
-    if (q.type === 'check') {
-      hint = q.max ? 'เลือกได้ไม่เกิน ' + q.max + ' ข้อ' : 'เลือกได้มากกว่า 1 ข้อ';
-      var picked = data[q.id] || [];
-      body = '<div class="opts">' + (q.other ? q.options.concat(CFG.other) : q.options).map(function (o) {
-        return '<label class="opt"><input type="checkbox" name="' + q.id + '" value="' + esc(o) + '"' + (picked.indexOf(o) >= 0 ? ' checked' : '') + '><span>' + esc(o) + '</span></label>';
-      }).join('') + '</div>';
+    if (q.type === 'check' || q.type === 'radio' || q.type === 'rank') {
+      var single = q.type === 'radio', ranked = q.type === 'rank';
+      hint = single ? 'เลือกหนึ่งคำตอบ' : ranked ? 'แตะเลือกตามลำดับความสำคัญ (อันดับ 1 ก่อน) ได้ไม่เกิน ' + q.max + ' ข้อ' : q.max ? 'เลือกได้ไม่เกิน ' + q.max + ' ข้อ' : 'เลือกได้มากกว่า 1 ข้อ';
+      var picked = [].concat(data[q.id] || []);
+      var option = function (o, shown) {
+        return '<label class="opt' + (ranked ? ' ranked' : '') + '"><input type="' + (single ? 'radio' : 'checkbox') + '" name="' + q.id + '" value="' + esc(o) + '"' + (picked.indexOf(o) >= 0 ? ' checked' : '') + '>' +
+          (ranked ? '<b class="rank"></b>' : '') + '<span>' + esc(shown || o) + '</span></label>';
+      };
+      body = '<div class="opts">' + (q.groups ? q.groups.map(function (g) {
+        return '<div class="grouptitle">' + esc(g.title) + '</div>' + g.options.map(function (o) { return option(o, o.split(': ').pop()); }).join('');
+      }).join('') + (q.other ? option(OTHER) : '') : optionsOf(q).map(function (o) { return option(o); }).join('')) + '</div>';
       if (q.other) body += '<div class="otherbox" hidden><input type="text" name="' + q.id + '_other" maxlength="500" aria-label="ระบุอื่น ๆ" placeholder="โปรดระบุ" value="' + esc(data[q.id + '_other']) + '"></div>';
       if (q.max) hint += ' · <span class="count"></span>';
     }
@@ -372,32 +173,37 @@
   /* อัปเดตตัวนับ จำกัดจำนวนที่เลือก และช่อง "อื่น ๆ" */
   function refresh(q) {
     var box = document.getElementById('box-' + q.id);
-    var picked = data[q.id] || [];
+    var picked = [].concat(data[q.id] || []);
     box.querySelectorAll('input[type=checkbox]').forEach(function (c) { c.disabled = !!q.max && !c.checked && picked.length >= q.max; });
+    box.querySelectorAll('.opt.ranked').forEach(function (l) {
+      var n = picked.indexOf(l.querySelector('input').value);
+      l.querySelector('.rank').textContent = n >= 0 ? n + 1 : '';
+    });
     var count = box.querySelector('.count');
     if (count) count.textContent = 'เลือกแล้ว ' + picked.length + '/' + q.max;
     var other = box.querySelector('.otherbox');
-    if (other) other.hidden = picked.indexOf(CFG.other) < 0;
+    if (other) other.hidden = picked.indexOf(OTHER) < 0;
   }
 
   function intro() {
     var hasDraft = Object.keys(data).length > 1;
-    app.innerHTML = '<div class="card intro"><h2>วัตถุประสงค์</h2><p>เพื่อรับฟังความคิดเห็นเกี่ยวกับความก้าวหน้า ผลสัมฤทธิ์ ปัญหาและอุปสรรคของการขับเคลื่อน<b>แผนพัฒนาการสหกรณ์ ฉบับที่ 5 (พ.ศ. 2566–2570)</b> ซึ่งเป็นแผนระดับที่ 3 ตามยุทธศาสตร์ชาติ รวมทั้งรวบรวมข้อเสนอแนะเชิงนโยบายและแนวทางดำเนินงานสำหรับการจัดทำแผนพัฒนาการสหกรณ์ ฉบับที่ 6 ให้เชื่อมโยงกับยุทธศาสตร์ชาติ (แผนระดับที่ 1) และแผนระดับอื่น ๆ ที่เกี่ยวข้อง</p>' +
-      '<div class="note"><b>คำชี้แจง:</b> โปรดตอบในนามภารกิจของหน่วยงานตามข้อมูลและบทบาทที่เกี่ยวข้อง เลือกคำตอบตามที่ระบุแต่ละข้อ สำหรับคำถามประเมินระดับให้ใช้ 1 = น้อยที่สุด ถึง 5 = มากที่สุด และเลือก “ไม่สามารถประเมินได้” เมื่อไม่มีข้อมูลเพียงพอ</div>' +
-      '<p class="hint">5 ส่วน 16 ข้อ · ระบบเก็บร่างคำตอบไว้ในเบราว์เซอร์นี้จนกว่าจะส่ง</p><button class="btn primary" id="start">' + (hasDraft ? 'ทำต่อจากร่างเดิม' : 'เริ่มตอบแบบสอบถาม') + '</button></div>';
+    var total = S.sections.reduce(function (n, x) { return n + x.questions.length; }, 0);
+    app.innerHTML = '<div class="card intro"><h2>วัตถุประสงค์</h2><p>' + esc(S.purpose) + '</p>' + (S.note ? '<div class="note"><b>คำชี้แจง:</b> ' + esc(S.note) + '</div>' : '') +
+      '<p class="hint">แบ่งเป็น ' + S.sections.length + ' ส่วน · ระบบเก็บร่างคำตอบไว้ในเบราว์เซอร์นี้จนกว่าจะส่ง</p><button class="btn primary" id="start">' + (hasDraft ? 'ทำต่อจากร่างเดิม' : 'เริ่มตอบแบบสอบถาม') + '</button></div>';
     document.getElementById('start').onclick = function () { go(0); };
   }
 
   function go(n) {
     step = n;
     var s = CFG.sections[n], last = n === CFG.sections.length - 1;
+    var move = function (d) { var i = step + d; while (CFG.sections[i] && isSkipped(CFG.sections[i], data)) i += d; return i; };
     app.innerHTML = '<nav class="card progress"><div class="steps">' + CFG.sections.map(function (x, i) {
       return '<button type="button" class="step ' + (i < n ? 'done' : i === n ? 'now' : '') + '" data-step="' + i + '" aria-label="ส่วนที่ ' + (i + 1) + '"><i></i><span>' + esc(x.short) + '</span></button>';
     }).join('') + '</div></nav><div class="card"><div class="eyebrow">ส่วนที่ ' + (n + 1) + ' จาก ' + CFG.sections.length + '</div><h2>' + esc(s.title) + '</h2>' +
       (s.note ? '<span class="hint">' + esc(s.note) + '</span>' : '') + '</div><form id="form" novalidate>' + s.questions.map(questionHtml).join('') +
       '<p class="msg" id="formMsg" role="alert" hidden></p><div class="nav"><button type="button" class="btn" id="back">ย้อนกลับ</button><button type="submit" class="btn primary" id="next">' + (last ? 'ส่งคำตอบ' : 'ถัดไป') + '</button></div></form>';
 
-    s.questions.forEach(function (q) { if (q.type === 'check') refresh(q); });
+    s.questions.forEach(function (q) { if (q.options || q.groups) refresh(q); });
     var form = document.getElementById('form');
     form.addEventListener('input', function (e) {
       var el = e.target;
@@ -407,9 +213,17 @@
         if (q.exclusive && el.checked) boxes.forEach(function (c) {
           if (c !== el && (el.value === q.exclusive || c.value === q.exclusive)) c.checked = false;
         });
-        data[el.name] = Array.prototype.filter.call(boxes, function (c) { return c.checked; }).map(function (c) { return c.value; });
+        var now = Array.prototype.filter.call(boxes, function (c) { return c.checked; }).map(function (c) { return c.value; });
+        if (q.type === 'rank') { // คงลำดับตามที่แตะ
+          var kept = (data[el.name] || []).filter(function (v) { return now.indexOf(v) >= 0; });
+          now = kept.concat(now.filter(function (v) { return kept.indexOf(v) < 0; }));
+        }
+        data[el.name] = now;
         refresh(q);
-      } else data[el.name] = el.value;
+      } else {
+        data[el.name] = el.value;
+        if (q && q.type === 'radio') refresh(q);
+      }
       var box = el.closest('.q');
       box.classList.remove('invalid');
       box.querySelector('.msg').hidden = true;
@@ -420,9 +234,9 @@
     form.onsubmit = function (e) {
       e.preventDefault();
       if (!validate(s)) return;
-      if (last) submit(); else go(step + 1);
+      if (last) submit(); else go(move(1));
     };
-    document.getElementById('back').onclick = function () { if (step === 0) { step = -1; intro(); } else go(step - 1); };
+    document.getElementById('back').onclick = function () { if (step === 0) { step = -1; intro(); } else go(move(-1)); };
     app.querySelectorAll('.step.done').forEach(function (b) { b.onclick = function () { go(+b.dataset.step); }; });
     app.scrollIntoView();
   }
@@ -434,10 +248,10 @@
       return q.required && missing ? 'ยังไม่ได้ประเมินอีก ' + missing + ' ประเด็น' : '';
     }
     if (q.type === 'group') return '';
-    if (q.type === 'check') {
-      v = v || [];
-      if (q.required && !v.length) return 'กรุณาเลือกอย่างน้อย 1 ข้อ';
-      if (v.indexOf(CFG.other) >= 0 && !String(data[q.id + '_other'] || '').trim()) return 'กรุณาระบุรายละเอียด “อื่น ๆ”';
+    if (q.options || q.groups) {
+      v = [].concat(v || []);
+      if (q.required && !v.length) return 'กรุณาเลือกคำตอบ';
+      if (v.indexOf(OTHER) >= 0 && !String(data[q.id + '_other'] || '').trim()) return 'กรุณาระบุรายละเอียด “อื่น ๆ”';
       return '';
     }
     return q.required && !String(v || '').trim() ? (q.type === 'scale' ? 'กรุณาเลือกระดับ' : 'กรุณากรอกคำตอบ') : '';
@@ -456,27 +270,31 @@
     return !first;
   }
 
+  var dlg = document.getElementById('confirm');
+  dlg.addEventListener('close', function () { if (dlg.returnValue === 'yes') send(); });
   function submit() {
-    if (sending || !confirm('ยืนยันการส่งคำตอบ?')) return;
+    if (sending) return;
+    dlg.returnValue = '';
+    dlg.showModal();
+  }
+
+  function send() {
     sending = true;
     var next = document.getElementById('next'), back = document.getElementById('back'), msg = document.getElementById('formMsg');
     next.disabled = back.disabled = true; next.textContent = 'กำลังส่ง…'; msg.hidden = true;
-    function done(res) {
+    var sent = JSON.parse(JSON.stringify(data));
+    sent.survey = ID;
+    callApi(sent).then(function (res) {
       sending = false; clearDraft();
-      app.innerHTML = '<div class="card center"><div class="tick">✓</div><h2>ส่งคำตอบเรียบร้อยแล้ว</h2><p>ขอขอบคุณสำหรับความคิดเห็นของท่าน</p><p class="hint">เลขที่อ้างอิง</p><div class="ref">' + esc(res.ref) + '</div></div>';
+      var when = new Date();
+      app.innerHTML = '<div class="card center"><div class="tick">✓</div><h2>ส่งคำตอบเรียบร้อยแล้ว</h2><p>ขอขอบคุณสำหรับความคิดเห็นของท่าน</p><p class="hint">เลขที่อ้างอิง</p><div class="ref">' + esc(res.ref) + '</div>' +
+        '<p><button type="button" class="btn primary" id="print">พิมพ์ / บันทึกเป็น PDF</button></p><p class="hint">หากต้องการสำเนา กรุณาพิมพ์หรือบันทึกก่อนปิดหน้านี้<br>บันทึกเป็น PDF: เลือกปลายทาง “บันทึกเป็น PDF” ในหน้าต่างพิมพ์</p></div>';
+      document.getElementById('print').onclick = function () { printHtml(sheetHtml(S, sent, res.ref, when), 'แบบสอบถาม-' + res.ref); };
       app.scrollIntoView();
-    }
-    function failed(err) {
+    }).catch(function (err) {
       sending = false; next.disabled = back.disabled = false; next.textContent = 'ส่งคำตอบ';
       msg.textContent = 'ส่งไม่สำเร็จ: ' + err.message + ' (คำตอบของท่านยังอยู่ กรุณาลองอีกครั้ง)'; msg.hidden = false;
-    }
-    if (API_URL.indexOf('https://') !== 0) return failed(new Error('ยังไม่ได้ตั้งค่า API_URL'));
-    // ใช้ text/plain เพื่อไม่ให้เบราว์เซอร์ส่ง preflight ซึ่ง Apps Script ไม่รองรับ
-    fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) })
-      .then(function (r) { return r.json(); })
-      .catch(function () { throw new Error('เชื่อมต่อระบบบันทึกไม่ได้'); })
-      .then(function (res) { if (!res.ok) throw new Error(res.error); done(res); })
-      .catch(failed);
+    });
   }
 
   intro();

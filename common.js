@@ -1,247 +1,3 @@
-var CFG = {
- "sections": [
-  {
-   "title": "ข้อมูลหน่วยงานและบทบาท",
-   "short": "หน่วยงาน",
-   "questions": [
-    {
-     "id": "q1",
-     "no": 1,
-     "type": "text",
-     "required": true,
-     "label": "ชื่อหน่วยงาน"
-    },
-    {
-     "id": "q2",
-     "no": 2,
-     "type": "check",
-     "required": true,
-     "other": true,
-     "exclusive": "ไม่มีบทบาทโดยตรง",
-     "label": "หน่วยงานของท่านมีบทบาทในการขับเคลื่อนแผนพัฒนาการสหกรณ์ ฉบับที่ 5 (พ.ศ. 2566–2570) ในลักษณะใดบ้าง",
-     "options": [
-      "ร่วมกำหนดนโยบาย/ทิศทางการพัฒนา",
-      "ส่งเสริมและกำกับดูแลโดยตรง",
-      "ร่วมสนับสนุนห่วงโซ่คุณค่า/งบประมาณ/ทรัพยากร",
-      "ร่วมดำเนินโครงการ/กิจกรรม และสนับสนุนการดำเนินธุรกิจของสหกรณ์",
-      "สนับสนุนวิชาการ/เทคโนโลยี/เครือข่ายความร่วมมือ",
-      "ร่วมติดตามผลการดำเนินงานและแก้ไขปัญหาอุปสรรค",
-      "ผู้แทนหน่วยงานภาคขบวนการสหกรณ์",
-      "ไม่มีบทบาทโดยตรง"
-     ]
-    },
-    {
-     "id": "q3",
-     "no": 3,
-     "type": "scale",
-     "required": true,
-     "label": "สรุปภาพรวมระดับการมีส่วนร่วมของหน่วยงานของท่านในการขับเคลื่อนแผนพัฒนาการสหกรณ์ ฉบับที่ 5 ในช่วงปี พ.ศ. 2566–2570"
-    }
-   ]
-  },
-  {
-   "title": "ผลการขับเคลื่อนแผนฉบับที่ 5",
-   "short": "ผลแผนฯ 5",
-   "questions": [
-    {
-     "id": "q4",
-     "no": 4,
-     "type": "scale",
-     "required": true,
-     "label": "ในมุมมองของท่าน วิเคราะห์ผลการขับเคลื่อนแผนพัฒนาการสหกรณ์ ฉบับที่ 5 (พ.ศ. 2566–2570) ในภาพรวมมีความก้าวหน้าอยู่ในระดับใด"
-    },
-    {
-     "id": "q5",
-     "no": 5,
-     "type": "matrix",
-     "required": true,
-     "label": "แผนฉบับที่ 5 สามารถบรรลุวัตถุประสงค์ในแต่ละประเด็นต่อไปนี้ได้ในระดับใด",
-     "rows": [
-      "ธรรมาภิบาลและประสิทธิภาพการบริหารจัดการสหกรณ์",
-      "ขีดความสามารถในการดำเนินธุรกิจและการแข่งขัน",
-      "ศักยภาพของบุคลากรและสมาชิกสหกรณ์",
-      "การใช้เทคโนโลยีและนวัตกรรมธุรกิจของสหกรณ์",
-      "ความเข้มแข็งและการพึ่งพาตนเอง",
-      "การปรับตัวสู่องค์กรสมรรถนะสูงทันการเปลี่ยนแปลง",
-      "ขับเคลื่อนธุรกิจและยกระดับเศรษฐกิจฐานราก/ชุมชน",
-      "ประโยชน์ทางเศรษฐกิจและสังคมต่อสมาชิกและชุมชน"
-     ]
-    },
-    {
-     "id": "q6",
-     "no": 6,
-     "type": "scale",
-     "required": true,
-     "label": "การดำเนินงานตามแผนพัฒนาการสหกรณ์ ฉบับที่ 5 (พ.ศ. 2566–2570) เกิดผลลัพธ์ที่เป็นรูปธรรมต่อสหกรณ์ในระดับใด"
-    },
-    {
-     "id": "q7",
-     "no": 7,
-     "type": "check",
-     "required": true,
-     "max": 3,
-     "other": true,
-     "label": "ข้อจำกัดสำคัญในการขับเคลื่อนแผนฉบับที่ 5 คืออะไร",
-     "options": [
-      "เป้าหมาย/แนวทางไม่ชัดเจน",
-      "การบูรณาการระหว่างหน่วยงาน",
-      "งบประมาณและทรัพยากร",
-      "บุคลากรและองค์ความรู้",
-      "กฎหมาย/ระเบียบ",
-      "ข้อมูลและระบบติดตามประเมินผล",
-      "ความพร้อมของสหกรณ์และสมาชิก"
-     ]
-    },
-    {
-     "id": "q8",
-     "no": 8,
-     "type": "long",
-     "label": "ผลสำเร็จหรือข้อจำกัดสำคัญที่สุดของแผนพัฒนาการสหกรณ์ ฉบับที่ 5 (พ.ศ. 2566–2570) คืออะไร และเสนอให้ควรปรับปรุงในแผนฉบับต่อไปอย่างไร"
-    }
-   ]
-  },
-  {
-   "title": "ความเชื่อมโยงของแผนฉบับที่ 6 กับยุทธศาสตร์ชาติ",
-   "short": "ยุทธศาสตร์ชาติ",
-   "note": "แผนพัฒนาการสหกรณ์ ฉบับที่ 6 (พ.ศ. 2571–2575) เป็นแผนระดับที่ 3 เชื่อมโยงกับแผนระดับที่ 1 และ 2",
-   "questions": [
-    {
-     "id": "q9",
-     "no": 9,
-     "type": "check",
-     "required": true,
-     "max": 3,
-     "label": "การพัฒนาสหกรณ์มีส่วนสนับสนุนยุทธศาสตร์ชาติด้านใดมากที่สุด",
-     "options": [
-      "ความมั่นคง",
-      "การสร้างความสามารถในการแข่งขัน",
-      "การพัฒนาและเสริมสร้างศักยภาพทรัพยากรมนุษย์",
-      "การสร้างโอกาสและความเสมอภาคทางสังคม",
-      "การสร้างการเติบโตบนคุณภาพชีวิตที่เป็นมิตรต่อสิ่งแวดล้อม",
-      "การปรับสมดุลและพัฒนาระบบบริหารจัดการภาครัฐ"
-     ]
-    },
-    {
-     "id": "q10",
-     "no": 10,
-     "type": "check",
-     "required": true,
-     "max": 5,
-     "other": true,
-     "label": "แผนพัฒนาการสหกรณ์ ฉบับที่ 6 ควรสนับสนุนเป้าหมายการพัฒนาตามแผนระดับที่ 2 ในประเด็นใด",
-     "options": [
-      "เศรษฐกิจฐานรากและรายได้",
-      "ผลิตภาพและการแข่งขันภาคเกษตร",
-      "SMEs และวิสาหกิจชุมชน",
-      "การลดความเหลื่อมล้ำ",
-      "การพัฒนากำลังคน",
-      "เศรษฐกิจดิจิทัล",
-      "การพัฒนาอย่างยั่งยืนและสิ่งแวดล้อม",
-      "ประสิทธิภาพภาครัฐ"
-     ]
-    },
-    {
-     "id": "q11",
-     "no": 11,
-     "type": "long",
-     "label": "สหกรณ์ควรมีบทบาทเพิ่มเติมอย่างไรเพื่อสนับสนุนเป้าหมายยุทธศาสตร์ชาติ และการบรรลุผลสำเร็จของแผนระดับอื่น ๆ ที่เกี่ยวข้องใน 5 ปีข้างหน้า (พ.ศ. 2571–2575)"
-    }
-   ]
-  },
-  {
-   "title": "ข้อเสนอแนะสำหรับแผนฉบับที่ 6",
-   "short": "แผนฯ 6",
-   "questions": [
-    {
-     "id": "q12",
-     "no": 12,
-     "type": "check",
-     "required": true,
-     "max": 5,
-     "other": true,
-     "label": "แผนพัฒนาการสหกรณ์ ฉบับที่ 6 (พ.ศ. 2571–2575) ควรให้ความสำคัญกับประเด็นใดเป็นลำดับแรก",
-     "options": [
-      "ธรรมาภิบาลและความโปร่งใส",
-      "ประสิทธิภาพการบริหารจัดการและธุรกิจ",
-      "ศักยภาพบุคลากรและสมาชิก",
-      "เทคโนโลยีดิจิทัล AI และนวัตกรรม",
-      "ความเข้มแข็งทางการเงินและความเสี่ยง",
-      "เครือข่ายธุรกิจและความร่วมมือ",
-      "รายได้และคุณภาพชีวิตสมาชิก",
-      "ภูมิอากาศและความยั่งยืน",
-      "กฎหมายและการกำกับดูแล"
-     ]
-    },
-    {
-     "id": "q13",
-     "no": 13,
-     "type": "check",
-     "required": true,
-     "max": 3,
-     "other": true,
-     "label": "กลไกขับเคลื่อนแผนพัฒนาการสหกรณ์ ฉบับที่ 6 (พ.ศ. 2571–2575) ควรปรับปรุงด้านใดเมื่อพิจารณาจากข้อจำกัดของการขับเคลื่อนแผนฉบับที่ผ่านมา",
-     "options": [
-      "บทบาทและความรับผิดชอบของหน่วยงาน",
-      "การบูรณาการแผนและงบประมาณ",
-      "การมีส่วนร่วมของภาคสหกรณ์",
-      "ตัวชี้วัดที่สะท้อนผลลัพธ์",
-      "ระบบข้อมูลและการติดตามประเมินผล",
-      "โครงการร่วมระหว่างหน่วยงาน"
-     ]
-    },
-    {
-     "id": "q14",
-     "no": 14,
-     "type": "group",
-     "label": "ควรกำหนดเป้าหมาย ตัวชี้วัด หรือผลลัพธ์สำคัญ (OKR) ใดในแผนพัฒนาการสหกรณ์ ฉบับที่ 6 (พ.ศ. 2571–2575)",
-     "fields": [
-      {
-       "id": "q14_goal",
-       "label": "เป้าหมาย"
-      },
-      {
-       "id": "q14_kpi",
-       "label": "ตัวชี้วัด"
-      },
-      {
-       "id": "q14_okr",
-       "label": "ผลลัพธ์สำคัญ (OKR)"
-      }
-     ]
-    },
-    {
-     "id": "q15",
-     "no": 15,
-     "type": "long",
-     "label": "หน่วยงานของท่านสามารถสนับสนุนการขับเคลื่อนแผนพัฒนาการสหกรณ์ ฉบับที่ 6 (พ.ศ. 2571–2575) ในด้านใด"
-    }
-   ]
-  },
-  {
-   "title": "ข้อคิดเห็นเพิ่มเติม",
-   "short": "เพิ่มเติม",
-   "questions": [
-    {
-     "id": "q16",
-     "no": 16,
-     "type": "long",
-     "label": "ข้อเสนอแนะอื่น ๆ เพื่อให้แผนพัฒนาการสหกรณ์ ฉบับที่ 6 (พ.ศ. 2571–2575) สามารถตอบสนองความท้าทายและทิศทางการพัฒนาสหกรณ์ในประเทศไทยได้ชัดเจนเหมาะสม"
-    }
-   ]
-  }
- ],
- "scale": [
-  "1",
-  "2",
-  "3",
-  "4",
-  "5",
-  "ไม่สามารถประเมินได้"
- ],
- "other": "อื่น ๆ",
- "maxText": 3000
-};
-
 var WORDS = { '1': 'น้อยที่สุด', '2': 'น้อย', '3': 'ปานกลาง', '4': 'มาก', '5': 'มากที่สุด' };
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
 
@@ -254,37 +10,48 @@ function callApi(payload) {
     .then(function (res) { if (!res.ok) throw new Error(res.error); return res; });
 }
 
+function optionsOf(q) {
+  var base = q.groups ? q.groups.reduce(function (a, g) { return a.concat(g.options); }, []) : q.options;
+  return q.other ? base.concat(OTHER) : base;
+}
+function scaleOf(q) { return q.na === false ? SCALE.slice(0, 5) : SCALE; }
+function isSkipped(section, d) { return !!section.skipIf && d[section.skipIf.q] === section.skipIf.value; }
+
 /* แบบประเมินฉบับพิมพ์ 1 ชุด */
-function sheetHtml(d, ref, when) {
+function sheetHtml(S, d, ref, when) {
   var mark = function (on) { return on ? '☒' : '☐'; };
   var answer = function (v) { return '<div class="ans">' + (String(v || '').trim() ? esc(v) : '–') + '</div>'; };
-  var scale = function (v) {
-    return '<div class="opts-line">' + CFG.scale.map(function (s) {
-      return '<span class="' + (String(d[v] || '') === s ? 'on' : '') + '">' + mark(String(d[v] || '') === s) + ' ' + (WORDS[s] ? s + ' ' + WORDS[s] : s) + '</span>';
+  var scale = function (key, list) {
+    return '<div class="opts-line">' + list.map(function (s) {
+      var on = String(d[key] || '') === s;
+      return '<span class="' + (on ? 'on' : '') + '">' + mark(on) + ' ' + (WORDS[s] ? s + ' ' + WORDS[s] : s) + '</span>';
     }).join('') + '</div>';
   };
-  var body = CFG.sections.map(function (sec, i) {
-    return '<h3>ส่วนที่ ' + (i + 1) + ' ' + esc(sec.title) + '</h3>' + sec.questions.map(function (q) {
+  var body = S.sections.map(function (sec, i) {
+    var head = '<h3>ส่วนที่ ' + (i + 1) + ' ' + esc(sec.title) + '</h3>';
+    if (isSkipped(sec, d)) return head + '<p>(ข้ามส่วนนี้ตามคำตอบข้อก่อนหน้า)</p>';
+    return head + sec.questions.map(function (q) {
       var out = '';
       if (q.type === 'text' || q.type === 'long') out = answer(d[q.id]);
-      if (q.type === 'scale') out = scale(q.id);
+      if (q.type === 'scale') out = scale(q.id, scaleOf(q));
       if (q.type === 'group') out = q.fields.map(function (f) { return '<div class="sub">' + esc(f.label) + '</div>' + answer(d[f.id]); }).join('');
-      if (q.type === 'matrix') out = '<table><thead><tr><th>ประเด็นประเมิน</th>' + CFG.scale.map(function (s) { return '<th>' + (WORDS[s] ? s : 'ประเมินไม่ได้') + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      if (q.type === 'matrix') out = '<table><thead><tr><th>ประเด็นประเมิน</th>' + scaleOf(q).map(function (s) { return '<th>' + (WORDS[s] ? s : 'ประเมินไม่ได้') + '</th>'; }).join('') + '</tr></thead><tbody>' +
         q.rows.map(function (r, n) {
-          return '<tr><td>' + esc(r) + '</td>' + CFG.scale.map(function (s) { return '<td class="c">' + (String(d[q.id + '_' + n] || '') === s ? '●' : '') + '</td>'; }).join('') + '</tr>';
+          return '<tr><td>' + esc(r) + '</td>' + scaleOf(q).map(function (s) { return '<td class="c">' + (String(d[q.id + '_' + n] || '') === s ? '●' : '') + '</td>'; }).join('') + '</tr>';
         }).join('') + '</tbody></table>';
-      if (q.type === 'check') {
-        var picked = d[q.id] || [];
-        out = '<ul>' + (q.other ? q.options.concat(CFG.other) : q.options).map(function (o) {
-          var on = picked.indexOf(o) >= 0;
-          return '<li class="' + (on ? 'on' : '') + '">' + mark(on) + ' ' + esc(o) + (o === CFG.other && on ? ': ' + esc(d[q.id + '_other']) : '') + '</li>';
+      if (q.type === 'check' || q.type === 'radio' || q.type === 'rank') {
+        var picked = [].concat(d[q.id] || []);
+        out = '<ul>' + optionsOf(q).map(function (o) {
+          var n = picked.indexOf(o), on = n >= 0;
+          var box = q.type === 'rank' ? (on ? '[' + (n + 1) + ']' : '[  ]') : mark(on);
+          return '<li class="' + (on ? 'on' : '') + '">' + box + ' ' + esc(o) + (o === OTHER && on ? ': ' + esc(d[q.id + '_other']) : '') + '</li>';
         }).join('') + '</ul>';
       }
       return '<div class="item"><div class="qt">ข้อ ' + q.no + '. ' + esc(q.label) + '</div>' + out + '</div>';
     }).join('');
   }).join('');
-  return '<article class="sheet"><h2>แบบสอบถามความคิดเห็นจากผู้แทนหน่วยงาน<br>ในฐานะกรรมการในคณะกรรมการพัฒนาการสหกรณ์แห่งชาติ (คพช.)</h2>' +
-    '<p class="center-t">เพื่อรองรับการยกร่างแผนพัฒนาการสหกรณ์ ฉบับที่ 6 (พ.ศ. 2571–2575)</p>' +
+  return '<article class="sheet"><h2>' + esc(S.title) + '<br>' + esc(S.org) + '</h2>' +
+    '<p class="center-t">' + esc(S.subtitle) + '</p>' +
     '<p class="meta">เลขที่อ้างอิง: <b>' + esc(ref) + '</b> · วันที่ส่ง: ' + esc(new Date(when).toLocaleString('th-TH', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Bangkok' })) + ' น.</p>' + body + '</article>';
 }
 
