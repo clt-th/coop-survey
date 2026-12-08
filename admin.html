@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>แดชบอร์ดสรุปผลแบบสอบถาม คพช.</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#0b2e59;--blue:#14559c;--teal:#0f7a6c;--gold:#c8a24a;--bg:#f3f5f9;--card:#fff;--ink:#17243a;--mute:#5d6b82;--line:#dbe1ea;--soft:#eef4fb;--err:#b42318}
+  *{box-sizing:border-box}
+  html{font-size:14px}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans Thai',sans-serif;line-height:1.65;font-size:1rem}
+  button,input,textarea{font:inherit;color:inherit}
+  header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;border-bottom:4px solid var(--gold);padding:30px 20px 62px}
+  .wrap{max-width:860px;margin:0 auto}
+  header small{display:block;color:#ecd9a5;font-weight:600}
+  header h1{margin:6px 0 4px;font-size:clamp(1.2rem,3vw,1.5rem);line-height:1.45}
+  header p{margin:0;opacity:.9}
+  main{max-width:860px;margin:-38px auto 40px;padding:0 14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:14px;box-shadow:0 3px 14px rgba(11,46,89,.06)}
+  .progress{position:sticky;top:0;z-index:5;padding:14px 18px}
+  .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .step{border:0;background:none;padding:0;text-align:left;font-size:.86rem;color:var(--mute);cursor:default}
+  .step i{display:block;height:6px;border-radius:6px;background:var(--line);margin-bottom:5px}
+  .step.done{cursor:pointer}.step.done i{background:var(--teal)}
+  .step.now{color:var(--navy);font-weight:700}.step.now i{background:var(--blue)}
+  h2{margin:0;font-size:1.15rem;color:var(--navy);line-height:1.5}
+  .eyebrow{color:var(--teal);font-weight:700;font-size:.9rem}
+  .q{border:0;margin:0 0 14px;min-width:0}
+  .qhead{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+  .num{flex:none;width:34px;height:34px;border-radius:9px;background:var(--soft);color:var(--blue);font-weight:700;display:grid;place-items:center}
+  .qlabel{font-weight:600}
+  .hint{display:block;font-weight:400;font-size:.86rem;color:var(--mute)}
+  .req{color:var(--err)}
+  input[type=text],textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:11px 13px;background:#fff}
+  textarea{min-height:112px;resize:vertical}
+  input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid #8fbbec;outline-offset:1px}
+  .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px}
+  .opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;transition:.15s}
+  .opt input{width:18px;height:18px;margin:4px 0 0;flex:none;accent-color:var(--blue)}
+  .opt:has(input:checked){border-color:var(--blue);background:var(--soft)}
+  .opt:has(input:disabled){opacity:.45;cursor:not-allowed}
+  .otherbox{margin-top:8px}
+  .scale{display:grid;grid-template-columns:repeat(5,1fr) 1.5fr;gap:6px}
+  .pill{position:relative;cursor:pointer}
+  .pill input{position:absolute;opacity:0}
+  .pill span{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;height:100%;min-height:52px;border:1px solid var(--line);border-radius:10px;padding:5px 2px;font-size:.86rem;line-height:1.35}
+  .pill b{font-size:1.15rem}
+  .pill input:checked+span{background:var(--navy);border-color:var(--navy);color:#fff}
+  .pill input:focus-visible+span{outline:3px solid #8fbbec}
+  .row{border-top:1px solid var(--line);padding:12px 0 4px}
+  .row p{margin:0 0 8px;font-weight:500}
+  .field{margin-bottom:10px}.field label{font-weight:600;font-size:.92rem}
+  .invalid{border-color:var(--err);box-shadow:0 0 0 2px rgba(180,35,24,.12)}
+  .msg{color:var(--err);font-weight:600;margin:10px 0 0}
+  .nav{display:flex;justify-content:space-between;gap:10px}
+  .btn{border:1px solid var(--blue);border-radius:10px;padding:11px 24px;font-weight:600;cursor:pointer;background:#fff;color:var(--blue)}
+  .btn.primary{background:var(--blue);color:#fff}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .intro h2{margin:12px 0 4px}.intro h2:first-child{margin-top:0}
+  .note{background:var(--soft);border-left:4px solid var(--blue);border-radius:8px;padding:12px 14px}
+  .center{text-align:center;padding:42px 22px}
+  .tick{width:68px;height:68px;margin:0 auto 14px;border-radius:50%;background:var(--teal);color:#fff;font-size:2rem;display:grid;place-items:center}
+  .ref{display:inline-block;border:1px dashed var(--gold);border-radius:8px;padding:6px 18px;font-weight:700;font-size:1.15rem}
+  #printArea{display:none}
+  .sheet h2{text-align:center;font-size:13pt;margin:0 0 4px}.sheet .center-t,.sheet .meta{text-align:center;margin:0 0 6px}
+  .sheet h3{font-size:11.5pt;border-bottom:1.5px solid #0b2e59;color:#0b2e59;margin:14px 0 8px;break-after:avoid}
+  .sheet .item{margin-bottom:10px;break-inside:avoid}.sheet .qt{font-weight:600}.sheet .sub{font-weight:500;margin-top:4px}
+  .sheet .ans{white-space:pre-wrap;overflow-wrap:anywhere;border-bottom:1px dotted #999;padding:2px 0 2px 14px}
+  .sheet .ans:has(+ *){margin-bottom:2px}
+  .sheet ul{list-style:none;margin:2px 0;padding-left:14px}.sheet li.on,.sheet .on{font-weight:700}
+  .sheet .opts-line{display:flex;flex-wrap:wrap;gap:2px 16px;padding-left:14px}
+  .sheet table{width:100%;border-collapse:collapse;font-size:9.5pt;margin-top:4px}.sheet th,.sheet td{border:1px solid #888;padding:3px 6px}.sheet td.c{text-align:center}
+  .sheet + .sheet{break-before:page}
+  @page{size:A4;margin:14mm}
+  @media print{body{background:#fff;font-size:10.5pt;color:#000}body>*:not(#printArea){display:none!important}#printArea{display:block}}
+  header{padding:22px 20px 66px}
+  .wrap,main{max-width:1040px}
+  .login{max-width:380px;margin:0 auto;text-align:center}.login input{margin:12px 0;width:100%;border:1px solid var(--line);border-radius:9px;padding:11px 13px;font-size:16px}.login .btn{width:100%}
+  .tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-bottom:12px}.tools .btn{padding:8px 16px;background:#fff;color:var(--blue)}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}.tiles .card{margin:0}
+  .tiles b{display:block;font-size:2rem;color:var(--navy);line-height:1.3}
+  .bar{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr) 92px;gap:10px;align-items:center;padding:5px 0}
+  .track{height:14px;border-left:1px solid #9aa6b8}.fill{height:100%;background:var(--blue);border-radius:0 4px 4px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .bar:hover{background:var(--soft)}
+  .val{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}.val small{display:block;font-weight:400;color:var(--mute)}
+  details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;font-weight:600}
+  .quote{background:var(--soft);border-radius:8px;padding:8px 12px;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .table{overflow-x:auto}table.list{width:100%;border-collapse:collapse}.list th,.list td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left}
+  .list .btn{padding:4px 14px;white-space:nowrap}
+  #search{width:100%;margin:10px 0}
+  @media(max-width:600px){.bar{grid-template-columns:1fr 76px}.bar span:first-child{grid-column:1/-1}}
+  @media print{.sheet,.report{display:block}.report .card{box-shadow:none;break-inside:avoid}.report .bar{grid-template-columns:5fr 5fr 92px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><small>สำหรับเจ้าหน้าที่</small><h1>แดชบอร์ดสรุปผลแบบสอบถาม</h1><p>แผนพัฒนาการสหกรณ์ ฉบับที่ 6 (พ.ศ. 2571–2575)</p></div></header>
+<main id="app"></main>
+<div id="printArea"></div>
+<script src="config.js"></script>
+<script src="common.js?v=2"></script>
+<script>
+(function () {
+  var app = document.getElementById('app');
+  var password = '', rows = [];
+  var questions = CFG.sections.reduce(function (a, s) { return a.concat(s.questions); }, []);
+  var date = function (t) { return new Date(t).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Bangkok' }); };
+
+  function login(error) {
+    password = ''; rows = [];
+    app.innerHTML = '<form class="card login"><h2>เข้าสู่แดชบอร์ด</h2><input type="password" id="pw" autocomplete="current-password" placeholder="รหัสผ่านผู้ดูแล" aria-label="รหัสผ่าน" required>' +
+      '<button class="btn primary">เข้าสู่ระบบ</button><p class="msg" role="alert">' + esc(error || '') + '</p></form>';
+    app.querySelector('form').onsubmit = function (e) {
+      e.preventDefault();
+      password = document.getElementById('pw').value;
+      var b = app.querySelector('button'); b.disabled = true; b.textContent = 'กำลังโหลด…';
+      load();
+    };
+  }
+  function load() {
+    callApi({ action: 'admin', password: password }).then(function (res) { rows = res.rows; render(); })
+      .catch(function (err) { login(err.message); });
+  }
+
+  function bar(label, value, max, text, small) {
+    return '<div class="bar" title="' + esc(label + ' : ' + text + ' ' + small) + '"><span>' + esc(label) + '</span><div class="track"><div class="fill" style="width:' + (max ? value / max * 100 : 0) + '%"></div></div><span class="val">' + text + '<small>' + small + '</small></span></div>';
+  }
+  function stat(key) {
+    var nums = rows.map(function (r) { return Number(r.answers[key]); }).filter(function (n) { return n >= 1 && n <= 5; });
+    var na = rows.filter(function (r) { return r.answers[key] === CFG.scale[5]; }).length;
+    return { n: nums.length, na: na, avg: nums.length ? nums.reduce(function (a, b) { return a + b; }, 0) / nums.length : 0 };
+  }
+  function scoreBar(label, key) {
+    var s = stat(key);
+    return bar(label, s.avg, 5, s.n ? s.avg.toFixed(2) : '–', 'n=' + s.n + (s.na ? ' · ประเมินไม่ได้ ' + s.na : ''));
+  }
+  function card(title, body) { return '<section class="card"><h2>' + esc(title) + '</h2>' + body + '</section>'; }
+
+  function report() {
+    var total = rows.length;
+    var agencies = {};
+    rows.forEach(function (r) { agencies[String(r.answers.q1).trim()] = 1; });
+    var html = '<div class="tiles"><div class="card">จำนวนคำตอบ<b>' + total + '</b></div><div class="card">จำนวนหน่วยงาน (ไม่ซ้ำชื่อ)<b>' + Object.keys(agencies).length + '</b></div>' +
+      '<div class="card">คำตอบล่าสุด<b style="font-size:1.2rem">' + (total ? date(rows[total - 1].time) : '–') + '</b></div></div>';
+    html += card('คะแนนเฉลี่ยภาพรวม (เต็ม 5)', scoreBar('ข้อ 3 การมีส่วนร่วมของหน่วยงาน', 'q3') + scoreBar('ข้อ 4 ความก้าวหน้าของแผนฉบับที่ 5', 'q4') + scoreBar('ข้อ 6 ผลลัพธ์ที่เป็นรูปธรรม', 'q6'));
+    questions.forEach(function (q) {
+      if (q.type === 'matrix') html += card('ข้อ ' + q.no + ' การบรรลุวัตถุประสงค์รายประเด็น (คะแนนเฉลี่ย เต็ม 5)', q.rows.map(function (r, i) { return scoreBar(r, q.id + '_' + i); }).join(''));
+      if (q.type === 'check') {
+        var counts = (q.other ? q.options.concat(CFG.other) : q.options).map(function (o) {
+          return { o: o, c: rows.filter(function (r) { return r.answers[q.id].indexOf(o) >= 0; }).length };
+        }).sort(function (a, b) { return b.c - a.c; });
+        var others = rows.filter(function (r) { return r.answers[q.id + '_other']; }).map(function (r) {
+          return '<div class="quote"><b>' + esc(r.answers.q1) + ':</b> ' + esc(r.answers[q.id + '_other']) + '</div>';
+        }).join('');
+        html += card('ข้อ ' + q.no + ' ' + q.label, '<span class="hint">ร้อยละของผู้ตอบทั้งหมด ' + total + ' ราย</span>' +
+          counts.map(function (x) { return bar(x.o, x.c, total, x.c + ' ราย', (total ? Math.round(x.c / total * 100) : 0) + '%'); }).join('') +
+          (others ? '<details><summary>รายละเอียด “อื่น ๆ”</summary>' + others + '</details>' : ''));
+      }
+    });
+    var texts = '';
+    questions.forEach(function (q) {
+      var fields = q.type === 'long' ? [{ id: q.id, label: q.label }] : q.type === 'group' ? q.fields : [];
+      fields.forEach(function (f) {
+        var list = rows.filter(function (r) { return String(r.answers[f.id]).trim(); });
+        texts += '<details><summary>ข้อ ' + q.no + ' ' + esc(f.label) + ' (' + list.length + ')</summary>' + list.map(function (r) {
+          return '<div class="quote"><b>' + esc(r.answers.q1) + '</b>\n' + esc(r.answers[f.id]) + '</div>';
+        }).join('') + '</details>';
+      });
+    });
+    return html + card('ข้อคิดเห็นปลายเปิด', texts);
+  }
+
+  function render() {
+    app.innerHTML = '<div class="tools"><button class="btn" id="reload">รีเฟรชข้อมูล</button><button class="btn" id="printSum">พิมพ์สรุปผล</button><button class="btn" id="printAll">พิมพ์ทุกราย</button><button class="btn" id="logout">ออกจากระบบ</button></div>' +
+      '<div id="report" class="report">' + report() + '</div>' +
+      '<section class="card"><h2>คำตอบรายหน่วยงาน</h2><input type="text" id="search" placeholder="ค้นหาชื่อหน่วยงานหรือเลขอ้างอิง" aria-label="ค้นหา"><div class="table"><table class="list"><thead><tr><th>หน่วยงาน</th><th>เลขที่อ้างอิง</th><th>วันที่ส่ง</th><th></th></tr></thead><tbody>' +
+      rows.map(function (r, i) {
+        return '<tr><td>' + esc(r.answers.q1) + '</td><td>' + esc(r.ref) + '</td><td>' + date(r.time) + '</td><td><button class="btn" data-i="' + i + '">พิมพ์ / PDF</button></td></tr>';
+      }).reverse().join('') + '</tbody></table></div></section>';
+    document.getElementById('reload').onclick = function () { this.disabled = true; this.textContent = 'กำลังโหลด…'; load(); };
+    document.getElementById('logout').onclick = function () { document.getElementById('printArea').innerHTML = ''; login(); };
+    document.getElementById('printSum').onclick = function () {
+      var copy = document.getElementById('report').cloneNode(true);
+      copy.querySelectorAll('details').forEach(function (d) { d.open = true; });
+      printHtml('<div class="report"><h2>สรุปผลแบบสอบถาม แผนพัฒนาการสหกรณ์ ฉบับที่ 6</h2>' + copy.innerHTML + '</div>', 'สรุปผลแบบสอบถาม');
+    };
+    document.getElementById('printAll').onclick = function () {
+      printHtml(rows.map(function (r) { return sheetHtml(r.answers, r.ref, r.time); }).join(''), 'แบบสอบถามทุกราย');
+    };
+    app.querySelectorAll('[data-i]').forEach(function (b) {
+      b.onclick = function () { var r = rows[+b.dataset.i]; printHtml(sheetHtml(r.answers, r.ref, r.time), 'แบบสอบถาม-' + r.ref); };
+    });
+    document.getElementById('search').oninput = function () {
+      var term = this.value.trim().toLowerCase();
+      app.querySelectorAll('.list tbody tr').forEach(function (tr) { tr.hidden = tr.textContent.toLowerCase().indexOf(term) < 0; });
+    };
+  }
+  login();
+})();
+</script>
+</body>
+</html>
