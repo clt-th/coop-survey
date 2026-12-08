@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<title>แดชบอร์ดสรุปผลแบบสอบถาม คพช.</title>
+<title>แบบสอบถามความคิดเห็น คพช. | แผนพัฒนาการสหกรณ์ ฉบับที่ 6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{--navy:#0b2e59;--blue:#14559c;--teal:#0f7a6c;--gold:#c8a24a;--bg:#f3f5f9;--card:#fff;--ink:#17243a;--mute:#5d6b82;--line:#dbe1ea;--soft:#eef4fb;--err:#b42318}
@@ -20,7 +21,7 @@
   main{max-width:860px;margin:-38px auto 40px;padding:0 14px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:14px;box-shadow:0 3px 14px rgba(11,46,89,.06)}
   .progress{position:sticky;top:0;z-index:5;padding:14px 18px}
-  .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .steps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
   .step{border:0;background:none;padding:0;text-align:left;font-size:.86rem;color:var(--mute);cursor:default}
   .step i{display:block;height:6px;border-radius:6px;background:var(--line);margin-bottom:5px}
   .step.done{cursor:pointer}.step.done i{background:var(--teal)}
@@ -42,6 +43,10 @@
   .opt:has(input:checked){border-color:var(--blue);background:var(--soft)}
   .opt:has(input:disabled){opacity:.45;cursor:not-allowed}
   .otherbox{margin-top:8px}
+  .grouptitle{grid-column:1/-1;font-weight:600;color:var(--navy);margin-top:6px}
+  .opt .rank{flex:none;width:24px;height:24px;margin-top:2px;border:1px solid #9aa6b8;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.86rem}
+  .opt.ranked input{position:absolute;opacity:0}.opt.ranked input:checked+.rank{background:var(--navy);border-color:var(--navy);color:#fff}
+  .opt.ranked:focus-within{outline:3px solid #8fbbec}
   .scale{display:grid;grid-template-columns:repeat(5,1fr) 1.5fr;gap:6px}
   .pill{position:relative;cursor:pointer}
   .pill input{position:absolute;opacity:0}
@@ -63,6 +68,15 @@
   .center{text-align:center;padding:42px 22px}
   .tick{width:68px;height:68px;margin:0 auto 14px;border-radius:50%;background:var(--teal);color:#fff;font-size:2rem;display:grid;place-items:center}
   .ref{display:inline-block;border:1px dashed var(--gold);border-radius:8px;padding:6px 18px;font-weight:700;font-size:1.15rem}
+  dialog{border:0;border-radius:18px;padding:0;width:min(92vw,400px);color:var(--ink);box-shadow:0 24px 70px rgba(8,25,50,.35)}
+  dialog[open]{animation:pop .18s ease-out}
+  dialog::backdrop{background:rgba(10,28,54,.55);backdrop-filter:blur(4px)}
+  .modal{padding:28px 24px 22px;text-align:center}
+  .modal .icon{width:58px;height:58px;margin:0 auto 12px;border-radius:50%;background:var(--soft);color:var(--blue);display:grid;place-items:center}
+  .modal p{color:var(--mute);margin:6px 0 20px}
+  .modal .nav .btn{flex:1;padding:10px}
+  @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.96)}}
+  @media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
   #printArea{display:none}
   .sheet h2{text-align:center;font-size:13pt;margin:0 0 4px}.sheet .center-t,.sheet .meta{text-align:center;margin:0 0 6px}
   .sheet h3{font-size:11.5pt;border-bottom:1.5px solid #0b2e59;color:#0b2e59;margin:14px 0 8px;break-after:avoid}
@@ -75,225 +89,215 @@
   .sheet + .sheet{break-before:page}
   @page{size:A4;margin:14mm}
   @media print{body{background:#fff;font-size:10.5pt;color:#000}body>*:not(#printArea){display:none!important}#printArea{display:block}}
-  header{padding:22px 20px 66px}
-  .wrap,main{max-width:1040px}
-  .login{max-width:380px;margin:0 auto;text-align:center}.login input{margin:12px 0;width:100%;border:1px solid var(--line);border-radius:9px;padding:11px 13px;font-size:16px}.login .btn{width:100%}
-  body.in header{padding:16px 20px}body.in header .wrap{max-width:none;margin:0}
-  body.in main{max-width:none;margin:0;padding:0}body.in footer{display:none}
-  .layout{display:flex;align-items:flex-start;min-height:100vh}
-  .side{flex:none;width:248px;position:sticky;top:0;height:100vh;overflow-y:auto;overflow-x:hidden;background:#fff;border-right:1px solid var(--line);padding:10px;transition:width .18s}
-  .content{flex:1;min-width:0;padding:18px;max-width:1080px;margin:0 auto}
-  .side h3{margin:16px 10px 4px;font-size:.86rem;font-weight:600;color:var(--mute);white-space:nowrap}
-  .item-btn{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;border-radius:10px;padding:9px 12px;text-align:left;text-decoration:none;color:var(--ink);font:inherit;font-weight:500;white-space:nowrap;cursor:pointer}
-  .item-btn:hover{background:var(--soft)}.item-btn svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-  .item-btn[aria-pressed=true]{background:var(--navy);color:#fff}
-  .item-btn.off{opacity:.4;pointer-events:none}
-  .item-btn .num-i{flex:none;width:20px;height:20px;border:1.8px solid currentColor;border-radius:6px;display:grid;place-items:center;font-size:.86rem;font-weight:700;line-height:1}
-  .collapsed .side{width:66px}.collapsed .side .label{display:none}
-  .collapsed .side h3{font-size:0;border-top:1px solid var(--line);margin:10px 6px}
-  .current{margin:0 0 12px}
-  .side{transition-property:width}
-  @media(prefers-reduced-motion:reduce){.side{transition:none}}
-  @media(max-width:760px){.content{padding:12px 10px}.layout:not(.collapsed) .side{position:fixed;left:0;top:0;z-index:20;box-shadow:0 0 0 100vmax rgba(10,28,54,.45)}.layout:not(.collapsed) .content{margin-left:66px}}
-  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}.tiles .card{margin:0}
-  .tiles b{display:block;font-size:2rem;color:var(--navy);line-height:1.3}
-  .bar{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr) 92px;gap:10px;align-items:center;padding:5px 0}
-  .track{height:14px;border-left:1px solid #9aa6b8}.fill{height:100%;background:var(--blue);border-radius:0 4px 4px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .bar:hover{background:var(--soft)}
-  .val{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}.val small{display:block;font-weight:400;color:var(--mute)}
-  details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;font-weight:600}
-  .quote{background:var(--soft);border-radius:8px;padding:8px 12px;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}
-  .table{overflow-x:auto}table.list{width:100%;border-collapse:collapse}.list th,.list td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left}
-  .list .btn{padding:4px 14px;white-space:nowrap}
-  #search{width:100%;margin:10px 0}
-  @media(max-width:600px){.bar{grid-template-columns:1fr 76px}.bar span:first-child{grid-column:1/-1}}
-  @media print{.sheet,.report{display:block}.report .card{box-shadow:none;break-inside:avoid}.report .bar{grid-template-columns:5fr 5fr 92px}}
+  footer{text-align:center;color:var(--mute);font-size:.86rem;padding:0 14px 28px}
+  @media(max-width:600px){input[type=text],textarea{font-size:16px}.step span{display:none}.card{padding:18px 14px}.scale{grid-template-columns:repeat(5,1fr)}.pill:last-child{grid-column:1/-1}.pill:last-child span{min-height:40px}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><small>สำหรับเจ้าหน้าที่</small><h1>แดชบอร์ดสรุปผลแบบสอบถาม</h1><p>แผนพัฒนาการสหกรณ์ ฉบับที่ 6 (พ.ศ. 2571–2575)</p></div></header>
-<main id="app"></main>
+<header><div class="wrap">
+  <small id="hOrg"></small>
+  <h1 id="hTitle">แบบสำรวจ</h1>
+  <p id="hSub"></p>
+</div></header>
+<main id="app" aria-live="polite"></main>
+<footer>แผนพัฒนาการสหกรณ์ ฉบับที่ 6 (พ.ศ. 2571–2575)</footer>
+<dialog id="confirm" aria-labelledby="confirmTitle"><form method="dialog" class="modal">
+  <div class="icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></div>
+  <h2 id="confirmTitle">ยืนยันการส่งคำตอบ</h2>
+  <p>เมื่อส่งแล้วจะไม่สามารถแก้ไขคำตอบได้<br>หลังส่งสามารถพิมพ์หรือบันทึกเป็น PDF ได้</p>
+  <div class="nav"><button class="btn" value="no" autofocus>กลับไปตรวจสอบ</button><button class="btn primary" value="yes">ยืนยันส่ง</button></div>
+</form></dialog>
 <div id="printArea"></div>
+
 <script src="config.js"></script>
-<script src="surveys.js?v=3"></script>
-<script src="common.js?v=3"></script>
+<script src="surveys.js?v=4"></script>
+<script src="common.js?v=4"></script>
 <script>
 (function () {
+  var ID = new URLSearchParams(location.search).get('s') || 's1';
+  var S = Object.prototype.hasOwnProperty.call(SURVEYS, ID) ? SURVEYS[ID] : null;
+  var KEY = ID === 's1' ? 'cpc6-survey-v1' : 'cpc6-survey-' + ID;
   var app = document.getElementById('app');
-  var password = '', rows = [], allowed = [], current = '', S = null, questions = [], fileUrl = '', logUrl = '';
-  var collapsed = window.innerWidth <= 760;
-  try { if (!collapsed) collapsed = localStorage.getItem('cpc6-side') === '1'; } catch (e) {}
+  if (!S) { app.innerHTML = '<div class="card center"><h2>ไม่พบแบบสำรวจ</h2><p>กรุณาตรวจสอบลิงก์อีกครั้ง</p></div>'; return; }
+  var CFG = { sections: S.sections };
+  document.getElementById('hOrg').textContent = S.org;
+  document.getElementById('hTitle').textContent = S.title;
+  document.getElementById('hSub').textContent = S.subtitle;
+  document.title = S.title;
+  var data = load() || {};
+  var step = -1, sending = false;
+  if (!data.submissionId) data.submissionId = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
 
-  var ICONS = {
-    menu: 'M4 6h16M4 12h16M4 18h16',
-    open: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
-    copy: 'M9 9h10v11H9zM5 15V4h10',
-    sheet: 'M5 3h14v18H5zM5 9h14M5 15h14M12 9v12',
-    log: 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18',
-    chart: 'M4 20V4M4 20h16M8 16v-5M12 16V7M16 16v-8',
-    print: 'M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7z',
-    refresh: 'M20 11a8 8 0 1 0-2 6M20 5v6h-6',
-    logout: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9'
-  };
-  function icon(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICONS[n] + '"/></svg>'; }
-  function inner(ic, text) { return icon(ic) + '<span class="label">' + esc(text) + '</span>'; }
-  function button(id, ic, text) { return '<button type="button" class="item-btn" id="' + id + '" title="' + esc(text) + '">' + inner(ic, text) + '</button>'; }
-  function link(url, ic, text) {
-    return '<a class="item-btn' + (url ? '' : ' off') + '" title="' + esc(text) + '" target="_blank" rel="noopener"' + (url ? ' href="' + esc(url) + '"' : '') + '>' + inner(ic, text) + '</a>';
-  }
-  function surveyUrl() {
-    var u = new URL('index.html', location.href);
-    if (current !== 's1') u.search = '?s=' + current;
-    return u.href;
-  }
-  function sidebar() {
-    return '<nav class="side" aria-label="เมนูแดชบอร์ด">' + button('toggle', 'menu', 'ซ่อนเมนู') +
-      '<h3>แบบสำรวจ</h3>' + allowed.map(function (id) {
-        var name = SURVEYS[id].name.replace(/^\d+\. /, '');
-        return '<button type="button" class="item-btn" data-s="' + id + '" aria-pressed="' + (id === current) + '" title="' + esc(name) + '"><b class="num-i">' + id.slice(1) + '</b><span class="label">' + esc(name) + '</span></button>';
-      }).join('') +
-      '<h3>ลิงก์และไฟล์</h3>' + link(surveyUrl(), 'open', 'เปิดแบบสำรวจ') + button('copyLink', 'copy', 'คัดลอกลิงก์แบบสำรวจ') +
-      link(fileUrl, 'sheet', 'เปิดไฟล์คำตอบ') + (logUrl ? link(logUrl, 'log', 'เปิดไฟล์ Log') : '') +
-      '<h3>พิมพ์รายงาน</h3>' + button('printSum', 'chart', 'พิมพ์สรุปผล') + button('printAll', 'print', 'พิมพ์คำตอบทุกราย') +
-      '<h3>ระบบ</h3>' + button('reload', 'refresh', 'รีเฟรชข้อมูล') + button('logout', 'logout', 'ออกจากระบบ') + '</nav>';
-  }
-  function setCollapsed(value) {
-    collapsed = value;
-    app.querySelector('.layout').classList.toggle('collapsed', value);
-    var t = document.getElementById('toggle');
-    t.title = value ? 'แสดงเมนู' : 'ซ่อนเมนู';
-    t.setAttribute('aria-expanded', String(!value));
-    t.querySelector('.label').textContent = 'ซ่อนเมนู';
-  }
-  var date = function (t) { return new Date(t).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Bangkok' }); };
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
+  function clearDraft() { try { localStorage.removeItem(KEY); } catch (e) {} }
 
-  function login(error) {
-    password = ''; rows = []; allowed = []; current = ''; fileUrl = ''; logUrl = '';
-    document.body.classList.remove('in');
-    app.innerHTML = '<form class="card login"><h2>เข้าสู่แดชบอร์ด</h2><input type="password" id="pw" autocomplete="current-password" placeholder="รหัสผ่านผู้ดูแล" aria-label="รหัสผ่าน" required>' +
-      '<button class="btn primary">เข้าสู่ระบบ</button><p class="msg" role="alert">' + esc(error || '') + '</p></form>';
-    app.querySelector('form').onsubmit = function (e) {
-      e.preventDefault();
-      password = document.getElementById('pw').value;
-      var b = app.querySelector('button'); b.disabled = true; b.textContent = 'กำลังโหลด…';
-      load();
-    };
+  function scaleHtml(name, label, list) {
+    return '<div class="scale" role="radiogroup" aria-label="' + esc(label) + '">' + list.map(function (v) {
+      return '<label class="pill"><input type="radio" name="' + name + '" value="' + esc(v) + '"' + (data[name] === v ? ' checked' : '') + '><span>' +
+        (WORDS[v] ? '<b>' + v + '</b>' + WORDS[v] : esc(v)) + '</span></label>';
+    }).join('') + '</div>';
   }
-  function load(id) {
-    callApi({ action: 'admin', password: password, survey: id || current }).then(function (res) {
-      rows = res.rows; allowed = res.allowed; current = res.survey; S = SURVEYS[current];
-      fileUrl = res.fileUrl || ''; logUrl = res.logUrl || '';
-      questions = S.sections.reduce(function (a, s) { return a.concat(s.questions); }, []);
-      render();
-    }).catch(function (err) { login(err.message); });
+  function areaHtml(id, label) {
+    return '<textarea name="' + id + '" maxlength="' + MAX_TEXT + '" aria-label="' + esc(label) + '" placeholder="พิมพ์ความคิดเห็นของท่าน">' + esc(data[id]) + '</textarea>';
   }
-
-  function bar(label, value, max, text, small) {
-    return '<div class="bar" title="' + esc(label + ' : ' + text + ' ' + small) + '"><span>' + esc(label) + '</span><div class="track"><div class="fill" style="width:' + (max ? value / max * 100 : 0) + '%"></div></div><span class="val">' + text + '<small>' + small + '</small></span></div>';
-  }
-  function stat(key) {
-    var nums = rows.map(function (r) { return Number(r.answers[key]); }).filter(function (n) { return n >= 1 && n <= 5; });
-    var na = rows.filter(function (r) { return r.answers[key] === SCALE[5]; }).length;
-    return { n: nums.length, na: na, avg: nums.length ? nums.reduce(function (a, b) { return a + b; }, 0) / nums.length : 0 };
-  }
-  function scoreBar(label, key) {
-    var s = stat(key);
-    return bar(label, s.avg, 5, s.n ? s.avg.toFixed(2) : '–', 'n=' + s.n + (s.na ? ' · ประเมินไม่ได้ ' + s.na : ''));
-  }
-  function card(title, body) { return '<section class="card"><h2>' + esc(title) + '</h2>' + body + '</section>'; }
-
-  function report() {
-    var total = rows.length;
-    var who = function (r) { return r.answers[S.nameKey]; };
-    var agencies = {};
-    rows.forEach(function (r) { agencies[String(who(r)).trim()] = 1; });
-    var html = '<div class="tiles"><div class="card">จำนวนคำตอบ<b>' + total + '</b></div><div class="card">จำนวนหน่วยงาน (ไม่ซ้ำชื่อ)<b>' + Object.keys(agencies).length + '</b></div>' +
-      '<div class="card">คำตอบล่าสุด<b style="font-size:1.2rem">' + (total ? date(rows[total - 1].time) : '–') + '</b></div></div>';
-    var scales = questions.filter(function (q) { return q.type === 'scale'; });
-    if (scales.length) html += card('คะแนนเฉลี่ยภาพรวม (เต็ม 5)', scales.map(function (q) { return scoreBar('ข้อ ' + q.no + ' ' + q.label, q.id); }).join(''));
-    questions.forEach(function (q) {
-      if (q.type === 'matrix') html += card('ข้อ ' + q.no + ' ' + q.label, '<span class="hint">คะแนนเฉลี่ย เต็ม 5</span>' + q.rows.map(function (r, i) { return scoreBar(r, q.id + '_' + i); }).join(''));
-      if (q.type === 'check' || q.type === 'radio' || q.type === 'rank') {
-        var ranked = q.type === 'rank';
-        var counts = optionsOf(q).map(function (o) {
-          var x = { o: o, c: 0, first: 0, score: 0 };
-          rows.forEach(function (r) {
-            var n = [].concat(r.answers[q.id]).indexOf(o);
-            if (n < 0) return;
-            x.c++; x.score += (q.max || 5) - n; if (n === 0) x.first++;
-          });
-          return x;
-        });
-        if (!q.groups) counts.sort(function (a, b) { return ranked ? b.score - a.score : b.c - a.c; });
-        var top = ranked ? Math.max.apply(null, counts.map(function (x) { return x.score; })) : total;
-        var others = rows.filter(function (r) { return r.answers[q.id + '_other']; }).map(function (r) {
-          return '<div class="quote"><b>' + esc(who(r)) + ':</b> ' + esc(r.answers[q.id + '_other']) + '</div>';
-        }).join('');
-        html += card('ข้อ ' + q.no + ' ' + q.label,
-          '<span class="hint">' + (ranked ? 'คะแนนถ่วงน้ำหนัก: อันดับ 1 = ' + q.max + ' คะแนน ลดหลั่นลงมา' : 'ร้อยละของผู้ตอบทั้งหมด ' + total + ' ราย') + '</span>' +
-          counts.map(function (x) {
-            return ranked ? bar(x.o, x.score, top, x.score + ' คะแนน', 'อันดับ 1: ' + x.first + ' ราย')
-              : bar(x.o, x.c, top, x.c + ' ราย', (total ? Math.round(x.c / total * 100) : 0) + '%');
-          }).join('') + (others ? '<details><summary>รายละเอียด “อื่น ๆ”</summary>' + others + '</details>' : ''));
-      }
-    });
-    var texts = '';
-    questions.forEach(function (q) {
-      var fields = q.type === 'long' ? [{ id: q.id, label: q.label }] : q.type === 'group' ? q.fields : [];
-      fields.forEach(function (f) {
-        var list = rows.filter(function (r) { return String(r.answers[f.id]).trim(); });
-        texts += '<details><summary>ข้อ ' + q.no + ' ' + esc(f.label) + ' (' + list.length + ')</summary>' + list.map(function (r) {
-          return '<div class="quote"><b>' + esc(who(r)) + '</b>\n' + esc(r.answers[f.id]) + '</div>';
-        }).join('') + '</details>';
-      });
-    });
-    return html + card('ข้อคิดเห็นปลายเปิด', texts);
-  }
-
-  function render() {
-    document.body.classList.add('in');
-    app.innerHTML = '<div class="layout">' + sidebar() + '<div class="content"><h2 class="current">แบบสำรวจ ' + esc(S.name) + '</h2>' +
-      '<div id="report" class="report">' + report() + '</div>' +
-      '<section class="card"><h2>คำตอบรายหน่วยงาน</h2><input type="text" id="search" placeholder="ค้นหาชื่อหน่วยงานหรือเลขอ้างอิง" aria-label="ค้นหา"><div class="table"><table class="list"><thead><tr><th>หน่วยงาน</th><th>เลขที่อ้างอิง</th><th>วันที่ส่ง</th><th></th></tr></thead><tbody>' +
-      rows.map(function (r, i) {
-        return '<tr><td>' + esc(r.answers[S.nameKey]) + '</td><td>' + esc(r.ref) + '</td><td>' + date(r.time) + '</td><td><button class="btn" data-i="' + i + '">พิมพ์ / PDF</button></td></tr>';
-      }).reverse().join('') + '</tbody></table></div></section></div></div>';
-    setCollapsed(collapsed);
-    document.getElementById('toggle').onclick = function () {
-      setCollapsed(!collapsed);
-      try { localStorage.setItem('cpc6-side', collapsed ? '1' : '0'); } catch (e) {}
-    };
-    document.getElementById('copyLink').onclick = function () {
-      var label = this.querySelector('.label'), btn = this, url = surveyUrl();
-      var done = function () { label.textContent = 'คัดลอกแล้ว ✓'; btn.title = 'คัดลอกแล้ว'; setTimeout(function () { label.textContent = 'คัดลอกลิงก์แบบสำรวจ'; btn.title = 'คัดลอกลิงก์แบบสำรวจ'; }, 1800); };
-      if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { prompt('คัดลอกลิงก์นี้', url); });
-      else prompt('คัดลอกลิงก์นี้', url);
-    };
-    document.getElementById('reload').onclick = function () { this.disabled = true; this.querySelector('.label').textContent = 'กำลังโหลด…'; load(current); };
-    document.getElementById('logout').onclick = function () { document.getElementById('printArea').innerHTML = ''; login(); };
-    document.getElementById('printSum').onclick = function () {
-      var copy = document.getElementById('report').cloneNode(true);
-      copy.querySelectorAll('details').forEach(function (d) { d.open = true; });
-      printHtml('<div class="report"><h2>สรุปผลแบบสำรวจ ' + esc(S.name) + '</h2>' + copy.innerHTML + '</div>', 'สรุปผลแบบสอบถาม');
-    };
-    document.getElementById('printAll').onclick = function () {
-      printHtml(rows.map(function (r) { return sheetHtml(S, r.answers, r.ref, r.time); }).join(''), 'แบบสอบถามทุกราย');
-    };
-    app.querySelectorAll('[data-i]').forEach(function (b) {
-      b.onclick = function () { var r = rows[+b.dataset.i]; printHtml(sheetHtml(S, r.answers, r.ref, r.time), 'แบบสอบถาม-' + r.ref); };
-    });
-    app.querySelectorAll('[data-s]').forEach(function (b) {
-      b.onclick = function () {
-        if (window.innerWidth <= 760) collapsed = true;
-        app.querySelectorAll('button').forEach(function (x) { x.disabled = true; }); b.querySelector('.label').textContent = 'กำลังโหลด…'; load(b.dataset.s);
+  function questionHtml(q) {
+    var body = '', hint = '';
+    if (q.type === 'text') body = '<input type="text" name="' + q.id + '" maxlength="200" aria-label="' + esc(q.label) + '" value="' + esc(data[q.id]) + '" placeholder="' + esc(q.placeholder || 'ระบุคำตอบ') + '">';
+    if (q.type === 'long') body = areaHtml(q.id, q.label);
+    if (q.type === 'scale') { hint = 'เลือกหนึ่งคำตอบ'; body = scaleHtml(q.id, q.label, scaleOf(q)); }
+    if (q.type === 'matrix') {
+      hint = 'ประเมินแต่ละประเด็นด้วยคะแนน 1–5' + (q.na === false ? ' (1 = น้อยที่สุด, 5 = มากที่สุด)' : ' หรือไม่สามารถประเมินได้');
+      body = q.rows.map(function (r, i) { return '<div class="row" data-row="' + q.id + '_' + i + '"><p>' + (i + 1) + ') ' + esc(r) + '</p>' + scaleHtml(q.id + '_' + i, r, scaleOf(q)) + '</div>'; }).join('');
+    }
+    if (q.type === 'group') body = q.fields.map(function (f) { return '<div class="field"><label>' + esc(f.label) + '</label>' + areaHtml(f.id, f.label) + '</div>'; }).join('');
+    if (q.type === 'check' || q.type === 'radio' || q.type === 'rank') {
+      var single = q.type === 'radio', ranked = q.type === 'rank';
+      hint = single ? 'เลือกหนึ่งคำตอบ' : ranked ? 'แตะเลือกตามลำดับความสำคัญ (อันดับ 1 ก่อน) ได้ไม่เกิน ' + q.max + ' ข้อ' : q.max ? 'เลือกได้ไม่เกิน ' + q.max + ' ข้อ' : 'เลือกได้มากกว่า 1 ข้อ';
+      var picked = [].concat(data[q.id] || []);
+      var option = function (o, shown) {
+        return '<label class="opt' + (ranked ? ' ranked' : '') + '"><input type="' + (single ? 'radio' : 'checkbox') + '" name="' + q.id + '" value="' + esc(o) + '"' + (picked.indexOf(o) >= 0 ? ' checked' : '') + '>' +
+          (ranked ? '<b class="rank"></b>' : '') + '<span>' + esc(shown || o) + '</span></label>';
       };
-    });
-    document.getElementById('search').oninput = function () {
-      var term = this.value.trim().toLowerCase();
-      app.querySelectorAll('.list tbody tr').forEach(function (tr) { tr.hidden = tr.textContent.toLowerCase().indexOf(term) < 0; });
-    };
+      body = '<div class="opts">' + (q.groups ? q.groups.map(function (g) {
+        return '<div class="grouptitle">' + esc(g.title) + '</div>' + g.options.map(function (o) { return option(o, o.split(': ').pop()); }).join('');
+      }).join('') + (q.other ? option(OTHER) : '') : optionsOf(q).map(function (o) { return option(o); }).join('')) + '</div>';
+      if (q.other) body += '<div class="otherbox" hidden><input type="text" name="' + q.id + '_other" maxlength="500" aria-label="ระบุอื่น ๆ" placeholder="โปรดระบุ" value="' + esc(data[q.id + '_other']) + '"></div>';
+      if (q.max) hint += ' · <span class="count"></span>';
+    }
+    if (!q.required) hint = (hint ? hint + ' · ' : '') + 'ไม่บังคับ';
+    return '<fieldset class="card q" id="box-' + q.id + '"><div class="qhead"><span class="num">' + q.no + '</span><div class="qlabel">' + esc(q.label) +
+      (q.required ? ' <span class="req">*</span>' : '') + '<span class="hint">' + hint + '</span></div></div>' + body + '<p class="msg" hidden></p></fieldset>';
   }
-  login();
+
+  /* อัปเดตตัวนับ จำกัดจำนวนที่เลือก และช่อง "อื่น ๆ" */
+  function refresh(q) {
+    var box = document.getElementById('box-' + q.id);
+    var picked = [].concat(data[q.id] || []);
+    box.querySelectorAll('input[type=checkbox]').forEach(function (c) { c.disabled = !!q.max && !c.checked && picked.length >= q.max; });
+    box.querySelectorAll('.opt.ranked').forEach(function (l) {
+      var n = picked.indexOf(l.querySelector('input').value);
+      l.querySelector('.rank').textContent = n >= 0 ? n + 1 : '';
+    });
+    var count = box.querySelector('.count');
+    if (count) count.textContent = 'เลือกแล้ว ' + picked.length + '/' + q.max;
+    var other = box.querySelector('.otherbox');
+    if (other) other.hidden = picked.indexOf(OTHER) < 0;
+  }
+
+  function intro() {
+    var hasDraft = Object.keys(data).length > 1;
+    var total = S.sections.reduce(function (n, x) { return n + x.questions.length; }, 0);
+    app.innerHTML = '<div class="card intro"><h2>วัตถุประสงค์</h2><p>' + esc(S.purpose) + '</p>' + (S.note ? '<div class="note"><b>คำชี้แจง:</b> ' + esc(S.note) + '</div>' : '') +
+      '<p class="hint">แบ่งเป็น ' + S.sections.length + ' ส่วน · ระบบเก็บร่างคำตอบไว้ในเบราว์เซอร์นี้จนกว่าจะส่ง</p><button class="btn primary" id="start">' + (hasDraft ? 'ทำต่อจากร่างเดิม' : 'เริ่มตอบแบบสอบถาม') + '</button></div>';
+    document.getElementById('start').onclick = function () { go(0); };
+  }
+
+  function go(n) {
+    step = n;
+    var s = CFG.sections[n], last = n === CFG.sections.length - 1;
+    var move = function (d) { var i = step + d; while (CFG.sections[i] && isSkipped(CFG.sections[i], data)) i += d; return i; };
+    app.innerHTML = '<nav class="card progress"><div class="steps">' + CFG.sections.map(function (x, i) {
+      return '<button type="button" class="step ' + (i < n ? 'done' : i === n ? 'now' : '') + '" data-step="' + i + '" aria-label="ส่วนที่ ' + (i + 1) + '"><i></i><span>' + esc(x.short) + '</span></button>';
+    }).join('') + '</div></nav><div class="card"><div class="eyebrow">' + esc(s.part || 'ส่วนที่ ' + (n + 1) + ' จาก ' + CFG.sections.length) + '</div><h2>' + esc(s.title) + '</h2>' +
+      (s.note ? '<span class="hint">' + esc(s.note) + '</span>' : '') + '</div><form id="form" novalidate>' + s.questions.map(questionHtml).join('') +
+      '<p class="msg" id="formMsg" role="alert" hidden></p><div class="nav"><button type="button" class="btn" id="back">ย้อนกลับ</button><button type="submit" class="btn primary" id="next">' + (last ? 'ส่งคำตอบ' : 'ถัดไป') + '</button></div></form>';
+
+    s.questions.forEach(function (q) { if (q.options || q.groups) refresh(q); });
+    var form = document.getElementById('form');
+    form.addEventListener('input', function (e) {
+      var el = e.target;
+      var q = s.questions.filter(function (x) { return x.id === el.name; })[0];
+      if (el.type === 'checkbox') {
+        var boxes = form.querySelectorAll('input[type=checkbox][name="' + el.name + '"]');
+        if (q.exclusive && el.checked) boxes.forEach(function (c) {
+          if (c !== el && (el.value === q.exclusive || c.value === q.exclusive)) c.checked = false;
+        });
+        var now = Array.prototype.filter.call(boxes, function (c) { return c.checked; }).map(function (c) { return c.value; });
+        if (q.type === 'rank') { // คงลำดับตามที่แตะ
+          var kept = (data[el.name] || []).filter(function (v) { return now.indexOf(v) >= 0; });
+          now = kept.concat(now.filter(function (v) { return kept.indexOf(v) < 0; }));
+        }
+        data[el.name] = now;
+        refresh(q);
+      } else {
+        data[el.name] = el.value;
+        if (q && q.type === 'radio') refresh(q);
+      }
+      var box = el.closest('.q');
+      box.classList.remove('invalid');
+      box.querySelector('.msg').hidden = true;
+      var row = el.closest('.row');
+      if (row) row.querySelector('p').style.color = '';
+      save();
+    });
+    form.onsubmit = function (e) {
+      e.preventDefault();
+      if (!validate(s)) return;
+      if (last) submit(); else go(move(1));
+    };
+    document.getElementById('back').onclick = function () { if (step === 0) { step = -1; intro(); } else go(move(-1)); };
+    app.querySelectorAll('.step.done').forEach(function (b) { b.onclick = function () { go(+b.dataset.step); }; });
+    app.scrollIntoView();
+  }
+
+  function problem(q) {
+    var v = data[q.id];
+    if (q.type === 'matrix') {
+      var missing = q.rows.filter(function (r, i) { return !data[q.id + '_' + i]; }).length;
+      return q.required && missing ? 'ยังไม่ได้ประเมินอีก ' + missing + ' ประเด็น' : '';
+    }
+    if (q.type === 'group') return '';
+    if (q.options || q.groups) {
+      v = [].concat(v || []);
+      if (q.required && !v.length) return 'กรุณาเลือกคำตอบ';
+      if (v.indexOf(OTHER) >= 0 && !String(data[q.id + '_other'] || '').trim()) return 'กรุณาระบุรายละเอียด “อื่น ๆ”';
+      return '';
+    }
+    return q.required && !String(v || '').trim() ? (q.type === 'scale' ? 'กรุณาเลือกระดับ' : 'กรุณากรอกคำตอบ') : '';
+  }
+
+  function validate(section) {
+    var first = null;
+    section.questions.forEach(function (q) {
+      var box = document.getElementById('box-' + q.id), msg = problem(q), p = box.querySelector('.msg');
+      box.classList.toggle('invalid', !!msg);
+      p.textContent = msg; p.hidden = !msg;
+      if (q.type === 'matrix') box.querySelectorAll('.row').forEach(function (r) { r.querySelector('p').style.color = data[r.dataset.row] ? '' : 'var(--err)'; });
+      if (msg && !first) first = box;
+    });
+    if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    return !first;
+  }
+
+  var dlg = document.getElementById('confirm');
+  dlg.addEventListener('close', function () { if (dlg.returnValue === 'yes') send(); });
+  function submit() {
+    if (sending) return;
+    dlg.returnValue = '';
+    dlg.showModal();
+  }
+
+  function send() {
+    sending = true;
+    var next = document.getElementById('next'), back = document.getElementById('back'), msg = document.getElementById('formMsg');
+    next.disabled = back.disabled = true; next.textContent = 'กำลังส่ง…'; msg.hidden = true;
+    var sent = JSON.parse(JSON.stringify(data));
+    sent.survey = ID;
+    callApi(sent).then(function (res) {
+      sending = false; clearDraft();
+      var when = new Date();
+      app.innerHTML = '<div class="card center"><div class="tick">✓</div><h2>ส่งคำตอบเรียบร้อยแล้ว</h2><p>ขอขอบคุณสำหรับความคิดเห็นของท่าน</p><p class="hint">เลขที่อ้างอิง</p><div class="ref">' + esc(res.ref) + '</div>' +
+        '<p><button type="button" class="btn primary" id="print">พิมพ์ / บันทึกเป็น PDF</button></p><p class="hint">หากต้องการสำเนา กรุณาพิมพ์หรือบันทึกก่อนปิดหน้านี้<br>บันทึกเป็น PDF: เลือกปลายทาง “บันทึกเป็น PDF” ในหน้าต่างพิมพ์</p></div>';
+      document.getElementById('print').onclick = function () { printHtml(sheetHtml(S, sent, res.ref, when), 'แบบสอบถาม-' + res.ref); };
+      app.scrollIntoView();
+    }).catch(function (err) {
+      sending = false; next.disabled = back.disabled = false; next.textContent = 'ส่งคำตอบ';
+      msg.textContent = 'ส่งไม่สำเร็จ: ' + err.message + ' (คำตอบของท่านยังอยู่ กรุณาลองอีกครั้ง)'; msg.hidden = false;
+    });
+  }
+
+  intro();
 })();
 </script>
 </body>
