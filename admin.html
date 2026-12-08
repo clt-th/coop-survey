@@ -167,7 +167,27 @@
   }
   var date = function (t) { return new Date(t).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Bangkok' }); };
 
+  /* ออกจากระบบอัตโนมัติเมื่อไม่มีการใช้งาน */
+  var IDLE_MINUTES = 30;
+  var lastActive = Date.now(), session = 0;
+  function expireIfIdle() {
+    if (!password || Date.now() - lastActive < IDLE_MINUTES * 60000) return false;
+    document.getElementById('printArea').innerHTML = '';
+    login('ออกจากระบบอัตโนมัติ เนื่องจากไม่ได้ใช้งานเกิน ' + IDLE_MINUTES + ' นาที');
+    return true;
+  }
+  // ตรวจก่อนต่อเวลา เพื่อให้การขยับเมาส์หลังเครื่องพักนานไม่ปลุกเซสชันเดิม
+  ['mousemove', 'mousedown', 'keydown', 'scroll', 'wheel', 'touchstart', 'click'].forEach(function (type) {
+    window.addEventListener(type, function (e) {
+      if (expireIfIdle()) { e.stopPropagation(); return; }
+      lastActive = Date.now();
+    }, { capture: true, passive: true });
+  });
+  setInterval(expireIfIdle, 15000);
+  document.addEventListener('visibilitychange', expireIfIdle);
+
   function login(error) {
+    session++;
     password = ''; rows = []; allowed = []; current = ''; fileUrl = ''; logUrl = '';
     document.body.classList.remove('in');
     app.innerHTML = '<form class="card login"><h2>เข้าสู่แดชบอร์ด</h2><input type="password" id="pw" autocomplete="current-password" placeholder="รหัสผ่านผู้ดูแล" aria-label="รหัสผ่าน" required>' +
@@ -175,17 +195,20 @@
     app.querySelector('form').onsubmit = function (e) {
       e.preventDefault();
       password = document.getElementById('pw').value;
+      lastActive = Date.now();
       var b = app.querySelector('button'); b.disabled = true; b.textContent = 'กำลังโหลด…';
       load();
     };
   }
   function load(id) {
+    var mine = session; // ถ้าออกจากระบบระหว่างรอ จะไม่แสดงข้อมูลที่เพิ่งมาถึง
     callApi({ action: 'admin', password: password, survey: id || current }).then(function (res) {
+      if (mine !== session) return;
       rows = res.rows; allowed = res.allowed; current = res.survey; S = SURVEYS[current];
       fileUrl = res.fileUrl || ''; logUrl = res.logUrl || '';
       questions = S.sections.reduce(function (a, s) { return a.concat(s.questions); }, []);
       render();
-    }).catch(function (err) { login(err.message); });
+    }).catch(function (err) { if (mine === session) login(err.message); });
   }
 
   function bar(label, value, max, text, small) {
