@@ -28,7 +28,7 @@ function sheetHtml(S, d, ref, when) {
     }).join('') + '</div>';
   };
   var body = S.sections.map(function (sec, i) {
-    var head = '<h3>ส่วนที่ ' + (i + 1) + ' ' + esc(sec.title) + '</h3>';
+    var head = '<h3>' + esc(sec.part || 'ส่วนที่ ' + (i + 1)) + ' ' + esc(sec.title) + '</h3>';
     if (isSkipped(sec, d)) return head + '<p>(ข้ามส่วนนี้ตามคำตอบข้อก่อนหน้า)</p>';
     return head + sec.questions.map(function (q) {
       var out = '';
