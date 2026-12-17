@@ -119,7 +119,7 @@
 <script src="common.js?v=4"></script>
 <script>
 (function () {
-  var ID = window.SURVEY_ID || new URLSearchParams(location.search).get('s') || 's1';
+  var ID = window.SURVEY_ID;
   var S = Object.prototype.hasOwnProperty.call(SURVEYS, ID) ? SURVEYS[ID] : null;
   var KEY = ID === 's1' ? 'cpc6-survey-v1' : 'cpc6-survey-' + ID;
   var app = document.getElementById('app');
