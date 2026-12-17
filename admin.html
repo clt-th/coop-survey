@@ -142,9 +142,7 @@
     return '<a class="item-btn' + (url ? '' : ' off') + '" title="' + esc(text) + '" target="_blank" rel="noopener"' + (url ? ' href="' + esc(url) + '"' : '') + '>' + inner(ic, text) + '</a>';
   }
   function surveyUrl() {
-    var u = new URL('index.html', location.href);
-    if (current !== 's1') u.search = '?s=' + current;
-    return u.href;
+    return new URL(current + '.html', location.href).href;
   }
   function sidebar() {
     return '<nav class="side" aria-label="เมนูแดชบอร์ด">' + button('toggle', 'menu', 'ซ่อนเมนู') +

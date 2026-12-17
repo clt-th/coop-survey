@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>แบบสอบถามความคิดเห็น คพช. | แผนพัฒนาการสหกรณ์ ฉบับที่ 6</title>
+<meta name="description" content="แบบสอบถามความคิดเห็น คพช. | แผนพัฒนาการสหกรณ์ ฉบับที่ 6 (พ.ศ. 2571–2575)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -114,7 +115,7 @@
 <script src="common.js?v=4"></script>
 <script>
 (function () {
-  var ID = new URLSearchParams(location.search).get('s') || 's1';
+  var ID = window.SURVEY_ID || new URLSearchParams(location.search).get('s') || 's1';
   var S = Object.prototype.hasOwnProperty.call(SURVEYS, ID) ? SURVEYS[ID] : null;
   var KEY = ID === 's1' ? 'cpc6-survey-v1' : 'cpc6-survey-' + ID;
   var app = document.getElementById('app');
