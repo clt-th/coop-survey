@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>แดชบอร์ดสรุปผลแบบสอบถาม คพช.</title>
+<script>if(document.documentElement.getAttribute('data-survey'))document.title+=' ('+document.documentElement.getAttribute('data-survey').toUpperCase()+')'</script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{--navy:#0b2e59;--blue:#14559c;--teal:#0f7a6c;--gold:#c8a24a;--bg:#f3f5f9;--card:#fff;--ink:#17243a;--mute:#5d6b82;--line:#dbe1ea;--soft:#eef4fb;--err:#b42318}
@@ -120,6 +121,7 @@
 <script>
 (function () {
   var app = document.getElementById('app');
+  var FIXED = document.documentElement.getAttribute('data-survey') || ''; // หน้าแอดมินเฉพาะชุด (admin-s1/s2/s3.html)
   var password = '', rows = [], allowed = [], current = '', S = null, questions = [], fileUrl = '', logUrl = '';
   var collapsed = window.innerWidth <= 760;
   try { if (!collapsed) collapsed = localStorage.getItem('cpc6-side') === '1'; } catch (e) {}
@@ -146,10 +148,10 @@
   }
   function sidebar() {
     return '<nav class="side" aria-label="เมนูแดชบอร์ด">' + button('toggle', 'menu', 'ซ่อนเมนู') +
-      '<h3>แบบสำรวจ</h3>' + allowed.map(function (id) {
+      (FIXED ? '' : '<h3>แบบสำรวจ</h3>' + allowed.map(function (id) {
         var name = SURVEYS[id].name.replace(/^\d+\. /, '');
         return '<button type="button" class="item-btn" data-s="' + id + '" aria-pressed="' + (id === current) + '" title="' + esc(name) + '"><b class="num-i">' + id.slice(1) + '</b><span class="label">' + esc(name) + '</span></button>';
-      }).join('') +
+      }).join('')) +
       '<h3>ลิงก์และไฟล์</h3>' + link(surveyUrl(), 'open', 'เปิดแบบสำรวจ') + button('copyLink', 'copy', 'คัดลอกลิงก์แบบสำรวจ') +
       link(fileUrl, 'sheet', 'เปิดไฟล์คำตอบ') + (logUrl ? link(logUrl, 'log', 'เปิดไฟล์ Log') : '') +
       '<h3>พิมพ์รายงาน</h3>' + button('printSum', 'chart', 'พิมพ์สรุปผล') + button('printAll', 'print', 'พิมพ์คำตอบทุกราย') +
@@ -169,7 +171,7 @@
   var IDLE_MINUTES = 30;
   var lastActive = Date.now(), session = 0, savedAt = 0;
   // จำการเข้าระบบไว้เฉพาะแท็บนี้ (sessionStorage หายเมื่อปิดแท็บ) เพื่อให้รีเฟรชได้โดยไม่ต้องใส่รหัสใหม่
-  var STORE = 'cpc6-admin';
+  var STORE = 'cpc6-admin' + (FIXED ? '-' + FIXED : '');
   function remember() {
     if (!password || !current) return;
     savedAt = Date.now();
@@ -211,8 +213,9 @@
   }
   function load(id) {
     var mine = session; // ถ้าออกจากระบบระหว่างรอ จะไม่แสดงข้อมูลที่เพิ่งมาถึง
-    callApi({ action: 'admin', password: password, survey: id || current }).then(function (res) {
+    callApi({ action: 'admin', password: password, survey: id || current || FIXED }).then(function (res) {
       if (mine !== session) return;
+      if (FIXED && res.survey !== FIXED) return login('รหัสผ่านนี้ไม่มีสิทธิ์ดูแบบสำรวจชุดนี้');
       rows = res.rows; allowed = res.allowed; current = res.survey; S = SURVEYS[current];
       fileUrl = res.fileUrl || ''; logUrl = res.logUrl || '';
       questions = S.sections.reduce(function (a, s) { return a.concat(s.questions); }, []);
@@ -331,7 +334,7 @@
     try { saved = JSON.parse(sessionStorage.getItem(STORE)); } catch (e) {}
     if (!saved || !saved.p) return login();
     if (Date.now() - saved.t >= IDLE_MINUTES * 60000) return login('ออกจากระบบอัตโนมัติ เนื่องจากไม่ได้ใช้งานเกิน ' + IDLE_MINUTES + ' นาที');
-    password = saved.p; current = saved.s; lastActive = Date.now();
+    password = saved.p; current = FIXED || saved.s; lastActive = Date.now();
     app.innerHTML = '<div class="card login"><h2>กำลังโหลดข้อมูล…</h2></div>';
     load();
   })();
