@@ -295,8 +295,8 @@
   function toLocalInput(iso) { return iso ? new Date(new Date(iso).getTime() + 7 * 3600000).toISOString().slice(0, 16) : ''; }
   function closeCard() {
     var now = Date.now();
-    return '<section class="card"><h2>วันปิดรับคำตอบ</h2><span class="hint">ตั้งเวลาเป็นเวลาไทย เมื่อถึงกำหนดผู้ตอบจะส่งคำตอบไม่ได้ ปล่อยว่างและกดบันทึกเพื่อเปิดรับตลอด</span>' +
-      Object.keys(SURVEYS).map(function (id) {
+    return '<section class="card"><h2>วันปิดรับคำตอบ — แบบสำรวจ ' + esc(SURVEYS[current].name) + '</h2><span class="hint">ตั้งเวลาเป็นเวลาไทย เมื่อถึงกำหนดผู้ตอบจะส่งคำตอบไม่ได้ ปล่อยว่างและกดบันทึกเพื่อเปิดรับตลอด</span>' +
+      [current].map(function (id) {
         var at = closeAt[id], closed = at && new Date(at).getTime() <= now;
         return '<div class="closeRow" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px"><b style="min-width:11em">' + esc(SURVEYS[id].name) + '</b>' +
           '<input type="text" class="closePick" readonly data-close="' + id + '" value="' + toLocalInput(at).replace('T', ' ') + '" placeholder="เลือกวันและเวลา" aria-label="วันปิดรับคำตอบ ' + esc(SURVEYS[id].name) + '">' +
