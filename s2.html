@@ -302,7 +302,14 @@
     });
   }
 
+  function showClosed(closeAt) {
+    var when = closeAt ? new Date(closeAt).toLocaleString('th-TH', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Bangkok' }) : '';
+    app.innerHTML = '<div class="card center"><h2>แบบสำรวจนี้ปิดรับคำตอบแล้ว</h2><p>' + (when ? 'ปิดรับคำตอบเมื่อ ' + esc(when) + ' น. ' : '') + 'ขอขอบคุณที่ให้ความสนใจ</p></div>';
+  }
+
   intro();
+  // ถ้าผู้ดูแลตั้งวันปิดรับคำตอบไว้และเลยกำหนดแล้ว ให้แสดงหน้าปิดรับ (เซิร์ฟเวอร์ปฏิเสธการส่งคำตอบหลังปิดอยู่แล้ว)
+  callApi({ action: 'status', survey: ID }).then(function (res) { if (res.closed) showClosed(res.closeAt); }).catch(function () {});
 })();
 </script>
 </body>

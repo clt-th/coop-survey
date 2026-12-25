@@ -122,7 +122,7 @@
 (function () {
   var app = document.getElementById('app');
   var FIXED = document.documentElement.getAttribute('data-survey') || ''; // หน้าแอดมินเฉพาะชุด (admin-s1/s2/s3.html)
-  var password = '', rows = [], allowed = [], current = '', S = null, questions = [], fileUrl = '', logUrl = '';
+  var password = '', rows = [], allowed = [], closeAt = {}, canSetClose = false, current = '', S = null, questions = [], fileUrl = '', logUrl = '';
   var collapsed = window.innerWidth <= 760;
   try { if (!collapsed) collapsed = localStorage.getItem('cpc6-side') === '1'; } catch (e) {}
 
@@ -216,6 +216,7 @@
     callApi({ action: 'admin', password: password, survey: id || current || FIXED }).then(function (res) {
       if (mine !== session) return;
       if (FIXED && res.survey !== FIXED) return login('รหัสผ่านนี้ไม่มีสิทธิ์ดูแบบสำรวจชุดนี้');
+      closeAt = res.closeAt || {}; canSetClose = !!res.canSetClose;
       rows = res.rows; allowed = res.allowed; current = res.survey; S = SURVEYS[current];
       fileUrl = res.fileUrl || ''; logUrl = res.logUrl || '';
       questions = S.sections.reduce(function (a, s) { return a.concat(s.questions); }, []);
@@ -286,9 +287,24 @@
     return html + card('ข้อคิดเห็นปลายเปิด', texts);
   }
 
+  // ตั้งวันปิดรับคำตอบ (เวลาไทย) — เฉพาะรหัสผู้ดูแลที่เห็นทุกแบบ
+  function toLocalInput(iso) { return iso ? new Date(new Date(iso).getTime() + 7 * 3600000).toISOString().slice(0, 16) : ''; }
+  function closeCard() {
+    var now = Date.now();
+    return '<section class="card"><h2>วันปิดรับคำตอบ</h2><span class="hint">ตั้งเวลาเป็นเวลาไทย เมื่อถึงกำหนดผู้ตอบจะส่งคำตอบไม่ได้ ปล่อยว่างและกดบันทึกเพื่อเปิดรับตลอด</span>' +
+      Object.keys(SURVEYS).map(function (id) {
+        var at = closeAt[id], closed = at && new Date(at).getTime() <= now;
+        return '<div class="closeRow" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px"><b style="min-width:11em">' + esc(SURVEYS[id].name) + '</b>' +
+          '<input type="datetime-local" data-close="' + id + '" value="' + toLocalInput(at) + '" aria-label="วันปิดรับคำตอบ ' + esc(SURVEYS[id].name) + '">' +
+          '<button type="button" class="btn" data-save="' + id + '">บันทึก</button>' +
+          '<span class="hint" data-state="' + id + '">' + (closed ? 'ปิดรับแล้ว' : at ? 'เปิดรับอยู่' : 'เปิดรับตลอด') + '</span></div>';
+      }).join('') + '</section>';
+  }
+
   function render() {
     document.body.classList.add('in');
     app.innerHTML = '<div class="layout">' + sidebar() + '<div class="content"><h2 class="current">แบบสำรวจ ' + esc(S.name) + '</h2>' +
+      (!FIXED && canSetClose ? closeCard() : '') +
       '<div id="report" class="report">' + report() + '</div>' +
       '<section class="card"><h2>คำตอบรายหน่วยงาน</h2><input type="text" id="search" placeholder="ค้นหาชื่อหน่วยงานหรือเลขอ้างอิง" aria-label="ค้นหา"><div class="table"><table class="list"><thead><tr><th>หน่วยงาน</th><th>เลขที่อ้างอิง</th><th>วันที่ส่ง</th><th></th></tr></thead><tbody>' +
       rows.map(function (r, i) {
@@ -317,6 +333,17 @@
     };
     app.querySelectorAll('[data-i]').forEach(function (b) {
       b.onclick = function () { var r = rows[+b.dataset.i]; printHtml(sheetHtml(S, r.answers, r.ref, r.time), 'แบบสอบถาม-' + r.ref); };
+    });
+    app.querySelectorAll('[data-save]').forEach(function (b) {
+      b.onclick = function () {
+        var id = b.dataset.save, input = app.querySelector('[data-close="' + id + '"]'), state = app.querySelector('[data-state="' + id + '"]');
+        var value = input.value ? new Date(input.value + ':00+07:00').toISOString() : '';
+        b.disabled = true; state.textContent = 'กำลังบันทึก…';
+        callApi({ action: 'setClose', password: password, survey: id, closeAt: value }).then(function (res) {
+          closeAt[id] = res.closeAt || '';
+          state.textContent = !res.closeAt ? 'บันทึกแล้ว: เปิดรับตลอด' : new Date(res.closeAt).getTime() <= Date.now() ? 'บันทึกแล้ว: ปิดรับแล้ว' : 'บันทึกแล้ว: เปิดรับอยู่';
+        }).catch(function (err) { state.textContent = 'บันทึกไม่สำเร็จ: ' + err.message; }).then(function () { b.disabled = false; });
+      };
     });
     app.querySelectorAll('[data-s]').forEach(function (b) {
       b.onclick = function () {
