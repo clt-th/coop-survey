@@ -34,6 +34,7 @@
   .qlabel{font-weight:600}
   .hint{display:block;font-weight:400;font-size:.86rem;color:var(--mute)}
   .req{color:var(--err)}
+  .closeRow input.closePick{width:15em;max-width:100%;cursor:pointer;background:#fff}
   input[type=text],textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:11px 13px;background:#fff}
   textarea{min-height:112px;resize:vertical}
   input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid #8fbbec;outline-offset:1px}
@@ -116,6 +117,9 @@
 <main id="app"></main>
 <div id="printArea"></div>
 <script src="config.js"></script>
+<link rel="stylesheet" href="vendor/flatpickr/material_blue.css">
+<script src="vendor/flatpickr/flatpickr.min.js"></script>
+<script src="vendor/flatpickr/th.js"></script>
 <script src="surveys.js?v=6"></script>
 <script src="common.js?v=4"></script>
 <script>
@@ -295,7 +299,7 @@
       Object.keys(SURVEYS).map(function (id) {
         var at = closeAt[id], closed = at && new Date(at).getTime() <= now;
         return '<div class="closeRow" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px"><b style="min-width:11em">' + esc(SURVEYS[id].name) + '</b>' +
-          '<input type="datetime-local" data-close="' + id + '" value="' + toLocalInput(at) + '" aria-label="วันปิดรับคำตอบ ' + esc(SURVEYS[id].name) + '">' +
+          '<input type="text" class="closePick" readonly data-close="' + id + '" value="' + toLocalInput(at).replace('T', ' ') + '" placeholder="เลือกวันและเวลา" aria-label="วันปิดรับคำตอบ ' + esc(SURVEYS[id].name) + '">' +
           '<button type="button" class="btn" data-save="' + id + '">บันทึก</button>' +
           '<span class="hint" data-state="' + id + '">' + (closed ? 'ปิดรับแล้ว' : at ? 'เปิดรับอยู่' : 'เปิดรับตลอด') + '</span></div>';
       }).join('') + '</section>';
@@ -334,10 +338,13 @@
     app.querySelectorAll('[data-i]').forEach(function (b) {
       b.onclick = function () { var r = rows[+b.dataset.i]; printHtml(sheetHtml(S, r.answers, r.ref, r.time), 'แบบสอบถาม-' + r.ref); };
     });
+    if (window.flatpickr) app.querySelectorAll('.closePick').forEach(function (el) {
+      flatpickr(el, { locale: 'th', enableTime: true, time_24hr: true, minuteIncrement: 5, dateFormat: 'Y-m-d H:i', altInput: true, altFormat: 'j M Y  H:i น.', altInputClass: 'closePick', allowInput: false, defaultHour: 23, defaultMinute: 59, disableMobile: true });
+    });
     app.querySelectorAll('[data-save]').forEach(function (b) {
       b.onclick = function () {
         var id = b.dataset.save, input = app.querySelector('[data-close="' + id + '"]'), state = app.querySelector('[data-state="' + id + '"]');
-        var value = input.value ? new Date(input.value + ':00+07:00').toISOString() : '';
+        var value = input.value ? new Date(input.value.replace(' ', 'T') + ':00+07:00').toISOString() : '';
         b.disabled = true; state.textContent = 'กำลังบันทึก…';
         callApi({ action: 'setClose', password: password, survey: id, closeAt: value }).then(function (res) {
           closeAt[id] = res.closeAt || '';
